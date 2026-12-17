@@ -984,22 +984,47 @@ function detailHTML(dk,kind){
 function finPage(key, kind){
   const dk='S2';
   const cid = 'ifin_'+key;
-  const ys = yearsOf(dk,kind), latest = ys[ys.length-1]||'', li = ys.length;
+  const ys = yearsOf(dk,kind), latest = ys[ys.length-1]||'';
   const html = pageShell({key,section:'財務資訊分析',ref:{file:dk,sheet:kind},desc:FIN_DESC[kind].map(p=>`<p>${p}</p>`).join(''),
     fallbackDesc:`<p>近三年學校${kind}分析：各項${kind}占學校總${kind}比率，可跨年度比較。</p>`,
-    bodyHTML:`<section class="blk"><h2>${latest}各項${kind}占全校總${kind}比率</h2><div class="chart" id="pie_${key}" style="height:400px"></div></section><section class="blk"><h2>${ys[0]}～${latest}各項${kind}比較（萬元）</h2>${interactive(cid,{key:dk,sheet:kind,type:'bar'})}</section>${detailHTML(dk,kind)}`,
+    bodyHTML:`<section class="blk"><h2 id="pieh_${key}">${latest}各項${kind}占全校總${kind}比率</h2>
+      <div class="ctrl" role="group" aria-label="圓餅圖控制"><div class="g"><span class="lab">學年度</span><span id="piey_${key}"></span></div><div class="g" id="pieb_${key}"></div></div>
+      <p style="font-size:.95rem;color:var(--sub);margin:.3rem 0 0">點選圖中科目可展開下一層明細。</p>
+      <div class="chart" id="pie_${key}" style="height:420px"></div></section><section class="blk"><h2>${ys[0]}～${latest}各項${kind}比較（萬元）</h2>${interactive(cid,{key:dk,sheet:kind,type:'bar'})}</section>${detailHTML(dk,kind)}`,
     owner:'會計室'});
   setTimeout(()=>{ drawInter(cid);
     const el=document.getElementById('pie_'+key); if(!el) return;
-    const rs=rows(dk,kind), total=rs.reduce((s,r)=>s+(+r[li]||0),0);
     const c=echarts.init(el); charts.push(c);
-    c.setOption({...ANIM,color:PALETTE,
-      tooltip:{formatter:p=>`${p.name}<br>${p.value.toLocaleString('zh-Hant')} 萬元（${p.percent.toFixed(2)}%）`},
-      legend:{type:'scroll',bottom:0},
-      series:[{type:'pie',radius:['42%','68%'],center:['50%','45%'],avoidLabelOverlap:true,itemStyle:{borderColor:'#fff',borderWidth:2},
-        label:{formatter:p=>`${p.name}\n${p.percent.toFixed(2)}%`,fontSize:16,lineHeight:16},
-        data:rs.map(r=>({name:String(r[0]),value:+r[li]||0}))},
-        {type:'pie',radius:[0,0],center:['50%','45%'],label:{show:true,position:'center',formatter:`${latest}\n總${kind}\n${(total/10000).toFixed(2)} 億元`,fontSize:16,fontWeight:'bold',lineHeight:22,color:'#1a1a1a'},data:[{value:1}],tooltip:{show:false}}]});
+    const det=rows(dk,kind+'明細'), dys=heads(dk,kind+'明細').slice(2).map(String);
+    const st={y:ys.length-1, parent:null};
+    const draw=()=>{
+      const y=ys[st.y]; let data, title, center;
+      if(st.parent){
+        const di=dys.indexOf(y)+2;
+        data=det.filter(r=>r[0]===st.parent&&String(r[1]||'').trim()).map(r=>({name:String(r[1]),value:+r[di]||0}));
+        const pr=det.find(r=>r[0]===st.parent&&!String(r[1]||'').trim());
+        const tot=pr?+pr[di]||0:data.reduce((s,d)=>s+d.value,0);
+        title=`${y}${st.parent}明細占比`; center=`${y}\n${st.parent}\n${tot.toLocaleString('zh-Hant')} 萬元`;
+      }else{
+        const li=st.y+1; data=rows(dk,kind).map(r=>({name:String(r[0]),value:+r[li]||0}));
+        const total=data.reduce((s,d)=>s+d.value,0);
+        title=`${y}各項${kind}占全校總${kind}比率`; center=`${y}\n總${kind}\n${(total/10000).toFixed(2)} 億元`;
+      }
+      document.getElementById('pieh_'+key).textContent=title;
+      document.getElementById('piey_'+key).innerHTML=ys.map((v,i)=>`<span class="chip ${i===st.y?'on':''}" data-i="${i}">${v}</span>`).join('');
+      document.getElementById('pieb_'+key).innerHTML=st.parent?`<span class="chip" data-back="1">← 回到全部${kind}</span>`:'';
+      c.clear();
+      c.setOption({...ANIM,color:PALETTE,
+        tooltip:{formatter:p=>`${p.name}<br>${p.value.toLocaleString('zh-Hant')} 萬元（${p.percent.toFixed(2)}%）${!st.parent&&det.some(r=>r[0]===p.name&&String(r[1]||'').trim())?'<br><small>點選可看明細</small>':''}`},
+        legend:{type:'scroll',bottom:0,data:data.map(d=>d.name)},
+        series:[{type:'pie',radius:['42%','68%'],center:['50%','45%'],avoidLabelOverlap:true,itemStyle:{borderColor:'#fff',borderWidth:2},
+          label:{formatter:p=>`${p.name}\n${p.percent.toFixed(2)}%`,fontSize:16,lineHeight:16},data},
+          {type:'pie',radius:[0,0],center:['50%','45%'],label:{show:true,position:'center',formatter:center,fontSize:16,fontWeight:'bold',lineHeight:22,color:'#1a1a1a'},data:[{value:1}],tooltip:{show:false},silent:true}]});
+    };
+    c.on('click',p=>{ if(p.seriesIndex!==0||st.parent) return; if(det.some(r=>r[0]===p.name&&String(r[1]||'').trim())){st.parent=p.name;draw();} });
+    el.parentNode.addEventListener('click',e=>{const t=e.target.closest('.chip'); if(!t) return;
+      if(t.dataset.back){st.parent=null;draw();} else if(t.dataset.i!==undefined){st.y=+t.dataset.i;draw();}});
+    draw();
   });
   return html;
 }
