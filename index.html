@@ -851,22 +851,12 @@ themePage(n){
   const st = rows('S3','助學統計');
   const html = pageShell({key:'3-4',section:'學雜費與就學補助',ref:{file:'S3',sheet:'助學統計'},
     fallbackDesc:'<p>在校生申請就學貸款、獎助學金、學雜費減免之人數、比率與金額。</p>',
-    bodyHTML:`<section class="blk"><div class="chart" id="c34"></div>
-      <details class="tbl"><summary>展開資料表格（無障礙等值內容）</summary>
+    bodyHTML:`<section class="blk"><h3>近三學年度助學措施補助人次與金額</h3>
       <div class="tscroll"><table><thead><tr>${heads('S3','助學統計').map(h=>`<th>${h}</th>`).join('')}</tr></thead>
-      <tbody>${st.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></details></section>
+      <tbody>${st.map(r=>`<tr><td>${r[0]}</td>${r.slice(1).map(v=>`<td>${fmt(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
       <section class="blk"><h3>近三學年度獎助學金經費與每生獎助金額（元）</h3>${tbl('S3','獎助學金經費')}
       <p class="srcnote">資料來源：112、113 學年度依各該學年度財務報表暨會計師查核報告；114 學年度依校務資料庫第 11510 期 114 學年度會計科目 514 獎助學金分錄彙整（與 114 學年度決算獎助學金支出 1 億 6,067 萬元一致）。平均每生獎助金額＝合計÷當學年度正式學籍在學學生數。</p></section>`,
     owner:'學務處'});
-  setTimeout(()=>{
-    const c = echarts.init(document.getElementById('c34')); charts.push(c);
-    const it = st.filter(r=>String(r[0]).trim()!=='合計'), hd = heads('S3','助學統計');
-    const yrs = hd.slice(1).map((h,i)=>[String(h).replace('人次',''),i+1]).filter(x=>/學年度$/.test(x[0]));
-    c.setOption({...ANIM,color:PALETTE,tooltip:{trigger:'axis'},legend:{top:0},grid:{left:130,right:60,top:36,bottom:30},
-      xAxis:{type:'value',name:'人次',splitLine:{lineStyle:{color:'#eee'}}},
-      yAxis:{type:'category',data:it.map(r=>r[0]).reverse()},
-      series:yrs.map(([y,i])=>({name:y,type:'bar',data:it.map(r=>r[i]).reverse(),barMaxWidth:18,label:{show:true,position:'right',fontSize:11}}))});
-  });
   return html;
 },
 
