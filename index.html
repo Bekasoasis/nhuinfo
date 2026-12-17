@@ -847,12 +847,27 @@ themePage(n){
   fallbackDesc:'<p>政府、學校與民間機構提供之各項助學措施資訊，請點選資訊來源連結查詢最新申請公告。</p>',
   bodyHTML:`<section class="blk"><div class="tscroll"><table><thead><tr><th scope="col">提供單位</th><th scope="col">資訊來源</th></tr></thead><tbody>${(()=>{const rs=rows('S3','助學措施').filter(r=>String(r[0]||'').trim());const g={};rs.forEach(r=>{const k=String(r[0]).trim();(g[k]=g[k]||[]).push(r)});return Object.keys(g).map(k=>`<tr><td>${k}</td><td>${g[k].map((r,i)=>(g[k].length>1?(i+1)+'. ':'')+link(String(r[2]||'').trim(),String(r[1]||'').trim())).join('<br>')}</td></tr>`).join('')})()}</tbody></table></div>${csvLink('助學措施')}</section>`, owner:'學務處'});},
 
-'3-4'(){ return pageShell({key:'3-4',section:'學雜費與就學補助',ref:{file:'S3',sheet:'獎助學金經費'},
+'3-4'(){
+  const html = pageShell({key:'3-4',section:'學雜費與就學補助',ref:{file:'S3',sheet:'獎助學金經費'},
   fallbackDesc:'<p>在校生獎學金、助學金經費與平均每生獎助金額。</p>',
   noDesc:true,desc:'<p>本校近三學年度獎學金、助學金經費與平均每生獎助金額如下表所示。</p>',badge:'114學年度',
-  bodyHTML:`<section class="blk"><h2>112–114 學年度獎助學金經費與每生獎助金額（元）</h2>${tbl('S3','獎助學金經費',r=>r.map(fmt))}
+  bodyHTML:`<section class="blk"><h2>112–114 學年度獎助學金經費與每生獎助金額（元）</h2>
+  <div class="chart" id="c34" style="height:400px"></div>${tbl('S3','獎助學金經費',r=>r.map(fmt))}
   <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85"><li>資料來源：112–114 學年度財務報表暨會計師查核報告。</li><li>平均每生獎助金額＝合計÷當學年度正式學籍在學學生數。</li><li>就學貸款、學雜費減免由教育部統一匯入，另依教育部公告呈現。</li></ol></section>`,
-  owner:'學務處／會計室'});},
+  owner:'學務處／會計室'});
+  setTimeout(()=>{
+    const el=document.getElementById('c34'); if(!el||typeof echarts==='undefined') return;
+    const ys=yearsOf('S3','獎助學金經費'), R=rows('S3','獎助學金經費');
+    const pick=['政府補助獎學金支出','民間捐贈獎學金支出','學校自付獎學金支出','政府補助助學金支出','民間捐贈助學金支出','學校自付助學金支出'];
+    const ser=pick.map(n=>{const r=R.find(x=>String(x[0]).trim()===n)||[];return {name:n.replace('支出',''),type:'bar',stack:n.includes('獎學金')?'獎學金':'助學金',barMaxWidth:46,
+      data:ys.map((_,i)=>Math.round(Number(String(r[i+1]||0).replace(/,/g,''))/10000))};});
+    const c=echarts.init(el); charts.push(c);
+    c.setOption({...ANIM,color:PALETTE,tooltip:{trigger:'axis',axisPointer:{type:'shadow'},valueFormatter:v=>v.toLocaleString()+' 萬元'},
+      legend:{top:0},grid:{left:70,right:30,top:60,bottom:30},
+      xAxis:{type:'category',data:ys},yAxis:{type:'value',name:'萬元',splitLine:{lineStyle:{color:'#eee'}}},series:ser});
+  });
+  return html;
+},
 
 '3-5'(){ return pageShell({key:'3-5',section:'學雜費與就學補助',ref:null,
   fallbackDesc:'',
