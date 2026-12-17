@@ -973,13 +973,36 @@ function finRelated(){
 const FIN_DESC={
  '收入':['學雜費收入及董事會挹注經費為本校主要收入來源，分別為 3.88 億、2.91 億，占總收入 37.13%、27.91%。另教育部「獎勵私立大學校院校務發展計畫獎勵及補助經費」、「高等教育深耕計畫」及其他專案補助計畫，亦為本校財源之一，約 2.17 億，占總收入 20.78%，令本校得以持續改進教學環境與品質。','除此之外，透過產學合作與產業連結開拓研發能量及財源，約 5,599 萬，占總收入 5.36%。在少子化趨勢下，董事會仍持續挹注經費改善學校設備，未來將持續開拓收入來源，維持收支平衡，以期建構永續性的財務結構。'],
  '支出':['本校秉持公義與公益之創校宗旨，致力於提升教學品質、教學環境及遴聘優良師資等之方針，故支出結構持續朝教學、研究及學生輔導等核心辦學本質與教育政策方向提升。114 學年度教學研究及訓輔支出 6.01 億，占總支出 55.09%，較 113 學年度增加 2,063 萬；行政管理支出占總支出 22.94%，維持於合理水準。']};
-/* 收支明細：會計室提供之下一層科目，科目列粗體、明細列縮排 */
+/* 收支明細：會計室提供之下一層科目；科目列可點選展開／收合明細 */
+function toggleDet(tid,g){
+  const t=document.getElementById(tid); if(!t) return;
+  const rs=g==='*'?null:t.querySelectorAll(`tr[data-p="${g}"]`);
+  if(g==='*'||g==='-'){const open=g==='*';t.querySelectorAll('tr[data-p]').forEach(r=>r.hidden=!open);t.querySelectorAll('tr[data-g] .tw').forEach(x=>x.textContent=open?'▾':'▸');return;}
+  const open=rs.length&&rs[0].hidden; rs.forEach(r=>r.hidden=!open);
+  const h=t.querySelector(`tr[data-g="${g}"] .tw`); if(h) h.textContent=open?'▾':'▸';
+}
 function detailHTML(dk,kind){
   const n=kind+'明細', rs=rows(dk,n); if(!rs.length) return '';
-  const ys=heads(dk,n).slice(2), f1=v=>v===''||v==null?'':(+v).toLocaleString('zh-Hant',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const ys=heads(dk,n).slice(2).map(String), L=ys.length;
+  const f1=v=>v===''||v==null?'':(+v).toLocaleString('zh-Hant',{minimumFractionDigits:1,maximumFractionDigits:1});
+  const par=rs.filter(r=>!String(r[1]||'').trim());
+  const ov=rows(dk,'收支總覽').find(r=>String(r[0]).trim()==='總'+kind), oh=heads(dk,'收支總覽').map(String);
+  const tot=ys.map((y,i)=>{const j=oh.indexOf(y); return ov&&j>0&&ov[j]!==''?+ov[j]:par.reduce((s,r)=>s+(+r[i+2]||0),0);});
+  const tid='det_'+kind;
+  const hasKid=p=>rs.some(r=>r[0]===p&&String(r[1]||'').trim());
+  const diff=r=>{const a=+r[L]||0,b=+r[L+1]||0,d=b-a;const pc=a?` (${d>=0?'+':''}${(d/a*100).toFixed(1)}%)`:'';return `<td${d<0?' class="neg"':''}>${d>=0?'+':''}${f1(d)}${pc}</td>`;};
+  const share=r=>`<td>${tot[L-1]?((+r[L+1]||0)/tot[L-1]*100).toFixed(2)+'%':''}</td>`;
+  let gi=0;
   const body=rs.map(r=>{const sub=String(r[1]||'').trim();
-    return `<tr${sub?'':' class="grp"'}><td${sub?' style="padding-left:2em"':''}>${sub?sub:'<strong>'+r[0]+'</strong>'}</td>${r.slice(2).map(v=>`<td>${sub?f1(v):'<strong>'+f1(v)+'</strong>'}</td>`).join('')}</tr>`;}).join('');
-  return `<section class="blk"><h2>${ys[0]}～${ys[ys.length-1]}${kind}明細（萬元）</h2><p style="margin-bottom:.4rem">粗體為${kind}科目，縮排為其下一層明細科目。</p><div class="tscroll"><table><thead><tr><th scope="col">科目</th>${ys.map(y=>`<th scope="col">${y}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${csvLink(n)}<p style="font-size:.95rem;color:var(--sub);margin-top:.6rem">資料來源：會計室（112–114 學年度財務資訊分析）。金額以元換算為萬元並四捨五入，明細加總與科目金額可能有 0.1 萬元差異。</p></section>`;
+    if(!sub){gi++; const k=hasKid(r[0]);
+      return `<tr data-g="${gi}" class="grp"${k?` style="cursor:pointer" onclick="toggleDet('${tid}','${gi}')" title="點選展開／收合明細"`:''}><td><strong>${k?'<span class="tw" style="display:inline-block;width:1.2em">▸</span>':'<span style="display:inline-block;width:1.2em"></span>'}${r[0]}</strong></td>${r.slice(2).map(v=>`<td><strong>${f1(v)}</strong></td>`).join('')}${share(r)}${diff(r)}</tr>`;}
+    return `<tr data-p="${gi}" hidden style="background:#faf8f5"><td style="padding-left:2.6em">${sub}</td>${r.slice(2).map(v=>`<td>${f1(v)}</td>`).join('')}${share(r)}${diff(r)}</tr>`;}).join('');
+  const totRow=`<tr style="border-top:2px solid var(--ink)"><td><strong>合計</strong></td>${tot.map(v=>`<td><strong>${f1(v)}</strong></td>`).join('')}<td><strong>100.00%</strong></td>${diff(['',...[0],...tot].slice(0))}</tr>`;
+  return `<section class="blk"><h2>${ys[0]}～${ys[L-1]}${kind}明細（萬元）</h2>
+  <div class="ctrl" role="group" aria-label="明細表控制"><div class="g"><span class="lab">明細</span><span class="chip" onclick="toggleDet('${tid}','*')">全部展開</span><span class="chip" onclick="toggleDet('${tid}','-')">全部收合</span></div></div>
+  <p style="font-size:.95rem;color:var(--sub);margin:.3rem 0 .4rem">點選有 ▸ 的科目可展開下一層明細。占比為占 ${ys[L-1]} 總${kind}之比率；增減為 ${ys[L-1]} 較 ${ys[L-2]} 之變動。</p>
+  <div class="tscroll"><table id="${tid}"><thead><tr><th scope="col">科目</th>${ys.map(y=>`<th scope="col">${y}</th>`).join('')}<th scope="col">${ys[L-1].replace('學年度','')}占比</th><th scope="col">較${ys[L-2].replace('學年度','')}增減</th></tr></thead><tbody>${body}${totRow}</tbody></table></div>${csvLink(n)}
+  <p style="font-size:.95rem;color:var(--sub);margin-top:.6rem">資料來源：會計室（112–114 學年度財務資訊分析）。金額以元換算為萬元並四捨五入，明細加總與科目金額可能有 0.1 萬元差異。</p></section>`;
 }
 function finPage(key, kind){
   const dk='S2';
@@ -987,43 +1010,50 @@ function finPage(key, kind){
   const ys = yearsOf(dk,kind), latest = ys[ys.length-1]||'';
   const html = pageShell({key,section:'財務資訊分析',ref:{file:dk,sheet:kind},desc:FIN_DESC[kind].map(p=>`<p>${p}</p>`).join(''),
     fallbackDesc:`<p>近三年學校${kind}分析：各項${kind}占學校總${kind}比率，可跨年度比較。</p>`,
-    bodyHTML:`<section class="blk"><h2 id="pieh_${key}">${latest}各項${kind}占全校總${kind}比率</h2>
-      <div class="ctrl" role="group" aria-label="圓餅圖控制"><div class="g"><span class="lab">學年度</span><span id="piey_${key}"></span></div><div class="g" id="pieb_${key}"></div></div>
-      <p style="font-size:.95rem;color:var(--sub);margin:.3rem 0 0">點選圖中科目可展開下一層明細。</p>
-      <div class="chart" id="pie_${key}" style="height:420px"></div></section><section class="blk"><h2>${ys[0]}～${latest}各項${kind}比較（萬元）</h2>${interactive(cid,{key:dk,sheet:kind,type:'bar'})}</section>${detailHTML(dk,kind)}`,
+    bodyHTML:`<section class="blk"><h2 id="pieh_${key}">${ys[0]}～${latest}${kind}結構比較</h2>
+      <div class="ctrl" role="group" aria-label="結構圖控制"><div class="g"><span class="lab">呈現</span><span id="piem_${key}"></span></div><div class="g" id="pieb_${key}"></div></div>
+      <p style="font-size:.95rem;color:var(--sub);margin:.3rem 0 0" id="pien_${key}"></p>
+      <div class="chart" id="pie_${key}" style="height:360px"></div></section><section class="blk"><h2>${ys[0]}～${latest}各項${kind}比較（萬元）</h2>${interactive(cid,{key:dk,sheet:kind,type:'bar'})}</section>${detailHTML(dk,kind)}`,
     owner:'會計室'});
   setTimeout(()=>{ drawInter(cid);
     const el=document.getElementById('pie_'+key); if(!el) return;
+    const narrow=el.clientWidth<760; if(narrow) el.style.height='420px';
     const c=echarts.init(el); charts.push(c);
     const det=rows(dk,kind+'明細'), dys=heads(dk,kind+'明細').slice(2).map(String);
-    const st={y:ys.length-1, parent:null};
+    const hasKid=p=>det.some(r=>r[0]===p&&String(r[1]||'').trim());
+    const st={parent:null, mode:'pct'};
+    const f1=v=>(+v).toLocaleString('zh-Hant',{minimumFractionDigits:1,maximumFractionDigits:1});
     const draw=()=>{
-      const y=ys[st.y]; let data, title, center;
+      let items; // [{name, vals:[per year]}]
       if(st.parent){
-        const di=dys.indexOf(y)+2;
-        data=det.filter(r=>r[0]===st.parent&&String(r[1]||'').trim()).map(r=>({name:String(r[1]),value:+r[di]||0}));
-        const pr=det.find(r=>r[0]===st.parent&&!String(r[1]||'').trim());
-        const tot=pr?+pr[di]||0:data.reduce((s,d)=>s+d.value,0);
-        title=`${y}${st.parent}明細占比`; center=`${y}\n${st.parent}\n${tot.toLocaleString('zh-Hant')} 萬元`;
+        items=det.filter(r=>r[0]===st.parent&&String(r[1]||'').trim()).map(r=>({name:String(r[1]),vals:ys.map(y=>+r[dys.indexOf(y)+2]||0)}));
       }else{
-        const li=st.y+1; data=rows(dk,kind).map(r=>({name:String(r[0]),value:+r[li]||0}));
-        const total=data.reduce((s,d)=>s+d.value,0);
-        title=`${y}各項${kind}占全校總${kind}比率`; center=`${y}\n總${kind}\n${(total/10000).toFixed(2)} 億元`;
+        items=rows(dk,kind).map(r=>({name:String(r[0]),vals:ys.map((y,i)=>+r[i+1]||0)}));
       }
-      document.getElementById('pieh_'+key).textContent=title;
-      document.getElementById('piey_'+key).innerHTML=ys.map((v,i)=>`<span class="chip ${i===st.y?'on':''}" data-i="${i}">${v}</span>`).join('');
-      document.getElementById('pieb_'+key).innerHTML=st.parent?`<span class="chip" data-back="1">← 回到全部${kind}</span>`:'';
+      const tot=ys.map((_,i)=>items.reduce((s,it)=>s+it.vals[i],0));
+      const pct=st.mode==='pct';
+      const series=items.map(it=>({name:it.name,type:'bar',stack:'t',barWidth:'58%',emphasis:{focus:'series'},
+        label:{show:true,position:'inside',color:'#fff',fontWeight:'bold',fontSize:13,
+          formatter:p=>{const v=it.vals[p.dataIndex], s=tot[p.dataIndex]?v/tot[p.dataIndex]*100:0; return s>=(narrow?11:6)?(pct?s.toFixed(1)+'%':f1(v)):'';}},
+        data:it.vals.map((v,i)=>pct?(tot[i]?+(v/tot[i]*100).toFixed(2):0):v)}));
+      document.getElementById('pieh_'+key).textContent=st.parent?`${ys[0]}～${latest}${st.parent}明細結構比較`:`${ys[0]}～${latest}${kind}結構比較`;
+      document.getElementById('pien_'+key).textContent=st.parent?`各學年度${st.parent}依明細科目拆分；滑鼠移到色塊可看金額與占比。`:`每條代表一個學年度的總${kind}，色塊長度為各科目所占比例；點選色塊或上方按鈕可展開該科目明細。`;
+      document.getElementById('piem_'+key).innerHTML=`<span class="chip ${pct?'on':''}" data-m="pct">占比（%）</span><span class="chip ${pct?'':'on'}" data-m="amt">金額（萬元）</span>`;
+      document.getElementById('pieb_'+key).innerHTML=st.parent?`<span class="chip" data-back="1">← 回到全部${kind}</span>`:
+        `<span class="lab">展開明細</span>${items.map(it=>it.name).filter(hasKid).map(v=>`<span class="chip" data-p="${v}">${v.replace(/(收入|支出)$/,'')}</span>`).join('')}`;
       c.clear();
       c.setOption({...ANIM,color:PALETTE,
-        tooltip:{formatter:p=>`${p.name}<br>${p.value.toLocaleString('zh-Hant')} 萬元（${p.percent.toFixed(2)}%）${!st.parent&&det.some(r=>r[0]===p.name&&String(r[1]||'').trim())?'<br><small>點選可看明細</small>':''}`},
-        legend:{type:'scroll',bottom:0,data:data.map(d=>d.name)},
-        series:[{type:'pie',radius:['42%','68%'],center:['50%','45%'],avoidLabelOverlap:true,itemStyle:{borderColor:'#fff',borderWidth:2},
-          label:{formatter:p=>`${p.name}\n${p.percent.toFixed(2)}%`,fontSize:16,lineHeight:16},data},
-          {type:'pie',radius:[0,0],center:['50%','45%'],label:{show:true,position:'center',formatter:center,fontSize:16,fontWeight:'bold',lineHeight:22,color:'#1a1a1a'},data:[{value:1}],tooltip:{show:false},silent:true}]});
+        grid:{left:narrow?90:110,right:narrow?14:30,top:narrow?110:76,bottom:30},
+        legend:{top:0,itemGap:12,data:items.map(it=>it.name)},
+        tooltip:{trigger:'item',formatter:p=>{const it=items[p.seriesIndex],v=it.vals[p.dataIndex],t=tot[p.dataIndex];
+          return `${ys[p.dataIndex]}<br>${it.name}<br>${f1(v)} 萬元（${t?(v/t*100).toFixed(2):0}%）${!st.parent&&hasKid(it.name)?'<br><small>點選可看明細</small>':''}`;}},
+        xAxis:{type:'value',max:pct?100:null,axisLabel:{formatter:v=>pct?v+'%':v.toLocaleString('zh-Hant')}},
+        yAxis:{type:'category',inverse:true,data:ys.map((y,i)=>`${y}\n${pct?'':''}${(tot[i]>=10000?(tot[i]/10000).toFixed(2)+' 億':f1(tot[i])+' 萬')}`),axisLabel:{fontSize:14,lineHeight:18}},
+        series});
     };
-    c.on('click',p=>{ if(p.seriesIndex!==0||st.parent) return; if(det.some(r=>r[0]===p.name&&String(r[1]||'').trim())){st.parent=p.name;draw();} });
+    c.on('click',p=>{ if(st.parent) return; const nm=p.seriesName; if(hasKid(nm)){st.parent=nm;draw();} });
     el.parentNode.addEventListener('click',e=>{const t=e.target.closest('.chip'); if(!t) return;
-      if(t.dataset.back){st.parent=null;draw();} else if(t.dataset.i!==undefined){st.y=+t.dataset.i;draw();}});
+      if(t.dataset.back){st.parent=null;draw();} else if(t.dataset.p){st.parent=t.dataset.p;draw();} else if(t.dataset.m){st.mode=t.dataset.m;draw();}});
     draw();
   });
   return html;
