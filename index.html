@@ -915,7 +915,9 @@ themePage(n){
       <p style="font-size:1rem;margin-bottom:.4rem">本學年度無殘值逾 100 萬元之報廢資產。</p></section>
     <section class="blk"><h2>重大設備效益追蹤</h2>
       <p style="font-size:1rem;margin-bottom:.4rem">112–114 年度獎勵補助經費支用資本門 50 萬元（含）以上採購計畫之使用效益。</p>
-      ${tbl('S4','設備效益',r=>[r[0],r[1],fmt(r[2]),fmt(r[3]),r[4],r[5],r[6],r[7]])}
+      ${(()=>{const R=rows('S4','設備效益'),H=heads('S4','設備效益');const ys=[...new Set(R.map(r=>String(r[0]).trim()))].sort((a,b)=>b-a);
+        const tb=y=>`<div class="tscroll"><table><thead><tr>${H.map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${R.filter(r=>String(r[0]).trim()===y).map(r=>`<tr>${[r[0],r[1],fmt(r[2]),fmt(r[3]),r[4],r[5],r[6],r[7]].map(c=>`<td>${c??''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+        return `<div class="chips eq-tabs" role="tablist" style="display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0 .6rem">${ys.map((y,i)=>`<span class="chip${i?'':' on'}" role="tab" data-y="${y}" onclick="const w=this.closest('.blk');w.querySelectorAll('.eq-tabs .chip').forEach(c=>c.classList.toggle('on',c===this));w.querySelectorAll('.eq-pane').forEach(p=>p.hidden=p.dataset.y!=='${y}')">${y} 年度（${R.filter(r=>String(r[0]).trim()===y).length} 項）</span>`).join('')}</div>${ys.map((y,i)=>`<div class="eq-pane" data-y="${y}"${i?' hidden':''}>${tb(y)}</div>`).join('')}`;})()}
       <p style="font-size:1rem;margin-top:.4rem">資料來源：112–114 年度教育部獎勵補助學校自評表「捌、獎勵補助經費支用資本門 50 萬元（含）以上採購計畫執行情形」。</p></section>`});
 },
 
