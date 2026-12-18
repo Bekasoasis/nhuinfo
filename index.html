@@ -243,6 +243,7 @@ table.bd th{text-align:left;font-weight:700;font-size:1rem;color:var(--sub);padd
 table.bd td{padding:.65rem .8rem;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.6}
 table.bd td:nth-child(-n+3){white-space:nowrap}
 table.bd .n{text-align:right;font-variant-numeric:tabular-nums}
+th.nr,td.nr{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.bf td.n{white-space:nowrap}
 table.bd tfoot td{font-weight:700;border-top:2px solid var(--ink);border-bottom:0;background:var(--red-t)}
 table.bd tr.chair td{background:var(--tint)}table.bd tr.chair td:first-child{color:var(--red);font-weight:700}
@@ -1067,6 +1068,23 @@ function finPage(key, kind){
 }
 
 /* ============ 路由 ============ */
+/* 數值欄自動靠右(1151218):某欄除表頭與空白外皆為數字者,整欄(含表頭)靠右 */
+function alignNums(root){
+  const isN=t=>/^[(（]?[-+−]?[\d,]+(\.\d+)?[)）]?\s*%?(\s*[(（][-+−]?[\d,.]+%?[)）])?$/.test(t), isE=t=>t===''||/^[—–\-]$/.test(t)||t==='尚未公告';
+  (root||document).querySelectorAll('table').forEach(tb=>{
+    const rs=[...tb.querySelectorAll('tbody tr')]; if(!rs.length) return;
+    const nc=Math.max(...rs.map(r=>r.cells.length));
+    for(let j=1;j<nc;j++){
+      const cs=rs.map(r=>r.cells[j]).filter(Boolean); if(!cs.length) continue;
+      const tx=cs.map(c=>c.textContent.trim());
+      if(tx.some(isN)&&tx.every(t=>isN(t)||isE(t))){
+        cs.forEach(c=>c.classList.add('nr'));
+        const hr=tb.querySelector('thead tr:last-child'); if(hr&&hr.cells[j]&&hr.cells.length===nc) hr.cells[j].classList.add('nr');
+      }
+    }
+  });
+}
+new MutationObserver(()=>alignNums(document.getElementById('main'))).observe(document.getElementById('main')||document.body,{childList:true,subtree:true});
 function render(){
   charts.forEach(c=>c.dispose()); charts=[];
   const hash = location.hash.replace('#/','') || 'home';
