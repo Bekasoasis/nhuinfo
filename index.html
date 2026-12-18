@@ -259,6 +259,7 @@ table.bd tr.chair td{background:var(--tint)}table.bd tr.chair td:first-child{col
 .zk{padding:.2rem 0 .2rem 4.5rem;grid-template-columns:1.6rem minmax(0,1fr)}.zk b{color:var(--sub);font-weight:500}
 .demo-note{color:#c00000;font-weight:700;margin:.2rem 0 .6rem}
 table.demo tbody td,table.demo tbody td b{color:#c00000 !important}
+.todo,.th-todo,i.dt.off.todo{color:#c00000 !important;font-weight:700}
 .ydiff{margin:.6rem 0 1rem}
 .yd-hint{color:var(--sub);font-size:1rem;padding:.6rem 0}
 .yd-t{font-size:1.05rem;font-weight:700;margin:.4rem 0 .6rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
@@ -459,7 +460,7 @@ function latestYearOf(k,n){
 }
 const pct = v => (typeof v==='number' && v<1 ? (v*100).toFixed(1)+'%' : v);
 const fmt = v => typeof v==='number' ? v.toLocaleString('zh-Hant') : v;
-const link = (u,l='PDF')=> u ? `<a href="${u}" target="_blank" rel="noopener">${l}</a>` : '—';
+const link = (u,l='PDF')=> u ? `<a href="${u}" target="_blank" rel="noopener">${l}</a>` : '<span class="todo">待補</span>';
 const csvLink = n => GAS_URL
   ? `<div style="margin-top:.35rem"><a class="dl" href="${GAS_URL}?csv=${encodeURIComponent(n)}">⬇ 下載本表資料（CSV）</a></div>` : '';
 /* 資料來源說明：可於「文字說明」分頁以頁碼「資料來源」覆寫（一列一句，全站共用） */
@@ -600,7 +601,7 @@ function pageShell({key, section, ref, fallbackDesc, bodyHTML, owner, badge, sou
 
   </div>`;
 }
-const DEMO = new Set(['S6:意見回應']);
+const DEMO = new Set(['S6:意見回應','S3:支出估算']);
 const DEMO_SNAP = Object.fromEntries([...DEMO].map(x=>{const [k,n]=x.split(':');return [x,JSON.stringify((DATA[k]&&DATA[k][n]||[]).slice(1).map(r=>r.map(String)))]}));
 const isDemo = (k,n)=> DEMO.has(k+':'+n) && JSON.stringify(rows(k,n).map(r=>r.map(String)))===DEMO_SNAP[k+':'+n];
 const demoNote = '<p class="demo-note">※ 紅字為示範資料，正式公開前請更新</p>';
@@ -760,7 +761,7 @@ themePage(n){
   const cats = [...new Set(docs.map(r=>String(r[0]).trim()))];
   const item = r => { const u=String(r[3]||'').trim(), body=`<b>${r[1]}</b><span>${r[2]}</span>`;
     return u ? `<li><a href="${u}" target="_blank" rel="noopener">${body}<i class="dt">PDF ↗</i></a></li>`
-             : `<li><div>${body}<i class="dt off">連結待補</i></div></li>`; };
+             : `<li><div>${body}<i class="dt off todo">連結待補</i></div></li>`; };
   return pageShell({key:'1-7',section:'校務資訊說明',ref:{file:'S1',sheet:'畢業生流向文件'},badge:'114年',
     fallbackDesc:'',
     bodyHTML:`${empTrack()}<section class="blk"><h2>畢業生流向調查</h2>
@@ -859,7 +860,7 @@ themePage(n){
   noDesc:true,desc:'<p>本校近三學年度獎學金、助學金經費與平均每生獎助金額如下表所示。</p>',badge:'114學年度',
   bodyHTML:`<section class="blk"><h2>112–114 學年度獎助學金經費與每生獎助金額（元）</h2>
   <div class="chart" id="c34" style="height:400px"></div>${tbl('S3','獎助學金經費',r=>r.map(fmt))}
-  <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85"><li>資料來源：112–114 學年度財務報表暨會計師查核報告。</li><li>平均每生獎助金額＝合計÷當學年度正式學籍在學學生數。</li><li>就學貸款、學雜費減免由教育部統一匯入，另依教育部公告呈現。</li></ol></section>`,
+  <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85"><li>資料來源：112–114 學年度財務報表暨會計師查核報告。</li><li>平均每生獎助金額＝合計÷當學年度正式學籍在學學生數。</li><li>就學貸款、學雜費減免由教育部統一匯入，另依教育部公告呈現。</li></ol>${rows('S3','就貸減免').length?'':'<p class="todo" style="margin-top:.4rem">※ 就學貸款、學雜費減免之金額、人數與比率：待生輔組提供（總表「就貸減免」分頁補上後此行自動消失）。</p>'}</section>`,
   owner:'學務處／會計室'});
   setTimeout(()=>{
     const el=document.getElementById('c34'); if(!el||typeof echarts==='undefined') return;
@@ -899,7 +900,7 @@ themePage(n){
     if(!items.length) return '<p style="color:var(--sub)">（尚無資料）</p>';
     return `<ol style="padding-left:1.4rem">${items.map(r=>{
       const t = `${r[1]}學年度${label}`;
-      return `<li style="margin:.3rem 0">${r[2]?`<a href="${r[2]}" target="_blank" rel="noopener">${t}</a>`:t+'（連結待補）'}</li>`;
+      return `<li style="margin:.3rem 0">${r[2]?`<a href="${r[2]}" target="_blank" rel="noopener">${t}</a>`:t+'<span class="todo">（連結待補）</span>'}</li>`;
     }).join('')}</ol>`;
   };
   return pageShell({key:'4-3',section:'學校其他重要資訊',ref:{file:'S4',sheet:'採購處分連結'},
@@ -965,6 +966,7 @@ themePage(n){
         <div><label>意見內容</label><textarea rows="4" placeholder="想看到什麼資訊？哪裡看不懂？"></textarea></div>
         <div><label>Email（選填，供回覆）</label><input type="email" placeholder="name@example.com"></div>
         <button onclick="alert('樣板示意：正式版可改接 Google 表單，回應寫回試算表即公開')">送出意見</button>
+        <p class="todo" style="margin-top:.6rem">※ 意見表單尚未串接（樣板），正式公開前須改接 Google 表單。</p>
       </div></section>
     <!-- 歷次意見與學校回應：1151217 依使用者指示暫時隱藏，有正式資料再恢復 tbl('S6','意見回應') 區塊 -->
   </div>`});},
