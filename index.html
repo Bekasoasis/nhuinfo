@@ -633,7 +633,7 @@ const NAV = [
 const themeList = ()=> rows('S1','特色主題').filter(r=>String(r[0]).trim() && String(r[0]).trim()!=='慢食慢活與有機生產');
 window.bdTab=(b,i)=>{const w=b.closest('.wrap')||document;w.querySelectorAll('.bt-tabs button').forEach((x,j)=>x.classList.toggle('on',j===i));w.querySelectorAll('.bt-pane').forEach((x,j)=>x.classList.toggle('on',j===i));};
 /* 頁面順序與名稱依教育部「大專校院財務資訊公開內容架構表」（116 年度要點修正草案手冊附件二），不可任意調動；
-   架構表以外的自行新增項目排在該類最後（架構表說明 2）；例外：收支總覽依使用者 115.12.22 指示排在財務資訊分析最前。 */
+   架構表以外的自行新增項目排在該類最後（架構表說明 2）；例外：收支總覽依使用者 115.12.22 指示排在財務資訊分析最前。自行新增項目（1-7、2-3、6-1）頁面上不另標示（使用者 115.12.22 指示）。 */
 /* 標題文字照架構表，不可改寫；架構表給學校看的填寫提示與「包括…」括號說明不顯示（使用者 115.12.22 指定）；TITLES＝第二層（頁面標題），TABS＝頁籤與選單（一個第二層拆成多頁時顯示第三層） */
 const TITLES = {
  '1-1':"1. 學校沿革",
@@ -691,7 +691,6 @@ const TABS = {
 const tabText = t => { const m = t.match(/^(（\d+）)?(.*)$/); return (m[1]||'')+m[2].replace(/（[^）]*）/g,''); };
 const tabItems = p => TABS[p].map((t,i)=>({p, i, href:'#/'+p+(i?'-'+(i+1):''), t:tabText(t)}));
 const HIDDEN = new Set(['6-1']); /* 暫不公開的頁面，直接輸入網址會回首頁 */
-const OWN_PAGES = ["1-7", "2-3", "6-1"]; /* 學校自行新增項目 */
 function toggleMenu(open){
   const m=document.getElementById('menu');
   if(open){
@@ -709,7 +708,7 @@ function pageShell({key, section, ref, fallbackDesc, bodyHTML, owner, badge, sou
   const descHTML = t.length ? t.map(p=>`<p>${linkify(p)}</p>`).join('') : (desc || (noDesc ? '' : (fallbackDesc||'')));
   const src = source || ((key==='1-3' && ref) ? srcOf(ref.file, ref.sheet) : '');
   return `<div class="wrap">
-    <div class="crumb">${(NAV.find(n=>n.pages&&n.pages.includes(key))||{}).label||section}${OWN_PAGES.includes(key)?'｜學校新增項目':''}</div>
+    <div class="crumb">${(NAV.find(n=>n.pages&&n.pages.includes(key))||{}).label||section}</div>
     <div class="page-head"><h1 class="page">${TITLES[key]||''}</h1><span class="badge">更新至 ${badge||(ref?latestYearOf(ref.file,ref.sheet):lastYear())||'—'}</span></div>
     ${descHTML?`<div class="txt">${descHTML}${src?`<div class="srcnote">※ ${src}</div>`:''}</div>`:((noDesc&&src)?`<div class="srcnote" style="margin:-.6rem 0 2rem;border:0;padding:0">※ ${src}</div>`:'')}
     ${bodyHTML}
