@@ -24,7 +24,7 @@ img{max-width:100%}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
 .rail{position:fixed;left:0;top:0;bottom:0;width:var(--rail);background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:.6rem 0;gap:.15rem;z-index:60}
 .rail button,.rail a{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;gap:.2rem;width:84px;white-space:nowrap;padding:.6rem 0;border:0;background:none;cursor:pointer;color:#555;font-size:1rem;letter-spacing:.04em;font-family:inherit;border-radius:6px;text-decoration:none}
-.rail a span{white-space:normal;line-height:1.3;max-width:5em}.rail a small{display:block;font-size:.72rem;line-height:1.3;letter-spacing:0}.rail{overflow-y:auto;scrollbar-width:none}.rail .ic{flex:none}.rail .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.rail a span{white-space:normal;line-height:1.3;max-width:5em}.rail a small{display:block;font-size:.72rem;line-height:1.3;letter-spacing:0}.rail{overflow-y:auto;scrollbar-width:thin}.rail>*{flex:none}@media(max-height:760px){.rail a,.rail button{padding:.35rem 0}.rail a span{font-size:.95rem;line-height:1.2}.rail .burger{margin-bottom:.2rem;padding-bottom:.4rem}}.rail .ic{flex:none}.rail .ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .rail button:hover,.rail a:hover{background:var(--tint);color:var(--ink)}
 .rail a.on{color:var(--red);font-weight:700;background:var(--red-t)}
 .rail a.on::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:3px;background:var(--red);border-radius:0 2px 2px 0}
@@ -39,10 +39,10 @@ img{max-width:100%}
 #menu a{display:block;color:var(--ink);padding:.45rem 0;border-bottom:1px solid var(--line);font-size:1rem}
 #menu a:hover{color:var(--red);padding-left:.3rem;transition:padding .15s}
 .topbar{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(1rem,4vw,2.4rem);border-bottom:1px solid var(--line);background:#fff}
-.topbar img{height:46px;width:46px}
+.topbar img{height:46px;width:46px;flex:none}
 .topbar .t1{font-weight:700;font-size:1.12rem;letter-spacing:.06em;line-height:1.4}
 .topbar .t2{font-size:1rem;color:var(--sub);letter-spacing:.16em}
-.topbar .mburger{display:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:1.1rem;cursor:pointer}
+.topbar .mburger{display:none;flex:none;margin-left:auto;width:44px;height:44px;border:1px solid var(--line);background:#fff;border-radius:6px;font-size:1.1rem;cursor:pointer}
 .hero{position:relative;height:56vh;min-height:360px;max-height:620px;background:#2a2421;overflow:hidden}
 .hero img.campus{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:1}
 .hero .grad{position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.55) 0%,rgba(0,0,0,.25) 45%,rgba(0,0,0,0) 75%)}
@@ -111,10 +111,11 @@ a.navcard:hover h3{color:var(--red)}
 .kpi .num{font-family:"Noto Serif TC",serif;font-size:1.9rem;font-weight:900;font-variant-numeric:tabular-nums}
 .kpi .num.neg{color:var(--neg)}
 .kpi .unit{font-size:1rem;color:var(--sub);margin-left:.2rem}
-.subnav{border-bottom:1px solid var(--line);background:rgba(255,255,255,.96);backdrop-filter:blur(6px);position:sticky;top:0;z-index:40}
-.subnav .in{max-width:1100px;margin:0 auto;padding:0 clamp(1.2rem,4vw,2.4rem);display:flex;gap:1.6rem;overflow-x:auto;scrollbar-width:none}
-.subnav .in::-webkit-scrollbar{display:none}
-.subnav a{flex:none;max-width:17em;overflow:hidden;text-overflow:ellipsis;font-size:1rem;padding:.85rem 0 .75rem;border-bottom:2px solid transparent;color:var(--sub);white-space:nowrap}
+.subnav{border-bottom:1px solid var(--line);background:#fff}
+.subnav .in{max-width:1100px;margin:0 auto;padding:0 clamp(1.2rem,4vw,2.4rem);display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:0 1.6rem}
+.subnav a{display:flex;align-items:center;min-width:0;font-size:1rem;line-height:1.5;padding:.7rem 0 .6rem;border-bottom:3px solid transparent;color:#444;overflow-wrap:anywhere}
+#main section.blk>h2{scroll-margin-top:96px}
+@media(max-width:600px){.subnav .in{grid-template-columns:1fr 1fr;gap:0 1rem}}
 .subnav a:hover{color:var(--ink)}
 .subnav a.on{border-bottom-color:var(--red);color:var(--ink);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;border-top:1px solid var(--line);padding-top:1rem}
@@ -279,7 +280,7 @@ table.yd td.up{color:var(--red);font-weight:700}table.yd td.dn{color:var(--neg);
 table.yd tfoot th,table.yd tfoot td{font-weight:700;background:var(--red-t);border-top:2px solid var(--ink);border-bottom:0}
 footer{background:var(--tint);border-top:1px solid var(--line);padding:1.8rem clamp(1.2rem,4vw,2.4rem);font-size:1rem;line-height:1.9;color:var(--sub);display:flex;flex-wrap:wrap;gap:1rem;align-items:center}
 footer img{height:34px;width:34px}
-@media(max-width:900px){body{padding-left:0}.rail{display:none}.topbar .mburger{display:block}.topbar{position:sticky;top:0;z-index:45}.subnav{top:73px}.hero+.wrap .navcards{margin-top:-2.5rem}.hero .cap{display:none}}
+@media(max-width:900px){body{padding-left:0}.rail{display:none}.topbar .mburger{display:block}.topbar{position:sticky;top:0;z-index:45}.hero+.wrap .navcards{margin-top:-2.5rem}.hero .cap{display:none}}
 @media (prefers-reduced-motion: reduce){*{transition:none !important;animation:none !important}}
 </style>
 </head>
@@ -636,13 +637,16 @@ const TABS = {
  '5-2':["（2）近3年稽核計畫及稽核報告"],
  '6-1':["意見回饋"],
 };
+/* 頁籤與選單只放標號和主標題，括號內的說明留在頁內標題；一頁有多個項目時各自一個選項，網址為 #/3-1-2 這種寫法 */
+const tabText = t => { const m = t.match(/^(（\d+）)?(.*)$/); return (m[1]||'')+m[2].replace(/（[^）]*）/g,''); };
+const tabItems = p => TABS[p].map((t,i)=>({p, i, href:'#/'+p+(i?'-'+(i+1):''), t:tabText(t)}));
 const OWN_PAGES = ["1-7", "2-3", "6-1"]; /* 學校自行新增項目 */
 function toggleMenu(open){
   const m=document.getElementById('menu');
   if(open){
     document.getElementById('menuBody').innerHTML = NAV.slice(1).map(s=>`
-      <section><h2>${s.label}</h2><div class="cols">${s.pages.map(p=>
-        `<a href="#/${p}" onclick="toggleMenu(false)">${TABS[p].join('<br>')}</a>`).join('')}</div></section>`).join('');
+      <section><h2>${s.label}</h2><div class="cols">${s.pages.flatMap(tabItems).map(x=>
+        `<a href="${x.href}" onclick="toggleMenu(false)">${x.t}</a>`).join('')}</div></section>`).join('');
     m.classList.add('open');
   } else m.classList.remove('open');
 }
@@ -1227,6 +1231,8 @@ function render(){
   const old = hash==='1-9' ? '1-6' : hash.replace(/^1-6-(\d+)$/,'1-7-$1');
   if(old!==hash){ history.replaceState(null,'','#/'+old); hash = old; }
   const tm = hash.match(/^1-7-(\d+)$/);
+  const sm = !tm && hash.match(/^(\d-\d)-(\d)$/), part = sm && TABS[sm[1]] && TABS[sm[1]][sm[2]-1] ? sm[2]-1 : 0;
+  if(sm && TABS[sm[1]]) hash = sm[1];
   const fn = tm ? ()=>PAGES.themePage(+tm[1]) : (PAGES[hash] || PAGES.home);
   document.getElementById('main').innerHTML = fn();
   const cur = tm ? '1-7' : hash;
@@ -1236,10 +1242,10 @@ function render(){
   if(s && s.pages){
     sn.hidden = false;
     document.getElementById('subnavIn').innerHTML =
-      s.pages.map(p=>`<a href="#/${p}" class="${p===cur?'on':''}" title="${TABS[p].join('')}">${TABS[p].join('')}</a>`).join('');
-    const nv=document.getElementById('subnavIn'), on=nv.querySelector('.on'); if(on) nv.scrollLeft=on.offsetLeft-nv.offsetLeft-24;
+      s.pages.flatMap(tabItems).map(x=>`<a href="${x.href}"${x.p===cur&&x.i===part?' class="on" aria-current="page"':''}>${x.t}</a>`).join('');
   } else sn.hidden = true;
-  scrollTo({top:0});
+  const goal = part ? document.querySelectorAll('#main section.blk>h2')[part] : null;
+  if(goal) goal.scrollIntoView(); else scrollTo({top:0});
 }
 addEventListener('hashchange', render);
 addEventListener('resize', ()=>charts.forEach(c=>c.resize()));
