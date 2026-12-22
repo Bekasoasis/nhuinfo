@@ -64,7 +64,10 @@ h1.page{flex:1 1 auto;min-width:0;text-wrap:wrap;font-size:clamp(1.6rem,3vw,2.1r
 h1.page::before{content:"";display:inline-block;width:.42em;height:.95em;background:var(--red);margin-right:.55rem;transform:translateY(.1em)}
 .badge{font-size:1rem;background:var(--tint);color:var(--sub);border-radius:4px;padding:.2rem .7rem;margin-left:auto;font-variant-numeric:tabular-nums}
 .txt{background:var(--tint);border-radius:6px;padding:1.4rem 1.7rem;margin:0 0 2.4rem}
-.txt p{font-size:14pt;line-height:1.95;max-width:46em}
+.txt p{font-size:14pt;line-height:1.95}
+/* 內文段落與條列左右對齊（使用者 115.12.22 指定）；標題、表格、卡片、流程圖不套用 */
+.txt p,.txt li,.vis p,.vis li,.axes p,.swl li,.tl li,.blk>p,.wrap>ol>li,.blk>ol:not(.cyc):not(.flow)>li,.srcnote,.th-tag,.th-pts li>span,.th-news li>div,.za p,.zk p{text-align:justify;text-wrap:wrap;overflow-wrap:anywhere}
+.swl i{text-align:left}
 .txt p+p{margin-top:.8rem}
 .srcnote{font-size:1rem;color:var(--sub);margin-top:1rem;padding-top:.7rem;border-top:1px solid var(--line)}
 section.blk{margin-bottom:3rem}
@@ -221,7 +224,7 @@ a.navcard:hover h3{color:var(--red)}
 .dg{margin-bottom:2rem}
 .dg h3{display:flex;align-items:baseline;gap:.6rem;font-size:1rem;font-weight:700;padding-bottom:.5rem;border-bottom:2px solid var(--ink);margin-bottom:0}
 .dg h3 small{font-size:1rem;font-weight:400;color:var(--sub)}
-.vis{line-height:1.95}.vis p,.axes p{max-width:52em}.vis p+p,.vis ol{margin-top:.8rem}.vis ol{padding-left:1.6rem;margin-bottom:.8rem}.vis li{margin-bottom:.35rem;max-width:50em}
+.vis{line-height:1.95}.vis p+p,.vis ol{margin-top:.8rem}.vis ol{padding-left:1.6rem;margin-bottom:.8rem}.vis li{margin-bottom:.35rem}
 .axes{margin-top:1.2rem;border-top:2px solid var(--ink)}.axes>div{display:grid;grid-template-columns:13rem minmax(0,1fr);gap:.4rem 1.4rem;padding:1rem 0;border-bottom:1px solid var(--line)}.axes h4{font-size:1.05rem;color:var(--red)}.axes p{line-height:1.85}@media(max-width:700px){.axes>div{grid-template-columns:1fr}}
 .pg{font-size:1.1rem;margin:1.6rem 0 .7rem}.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1rem}
 .pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:8px;padding:1rem 1.2rem;background:#fff}
@@ -260,7 +263,6 @@ table.bd tr.chair td{background:var(--tint)}table.bd tr.chair td:first-child{col
 .bt-tabs button:hover{border-color:var(--red);color:var(--red)}
 .bt-tabs button.on{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
 .bt-pane{display:none}.bt-pane.on{display:block}
-.zz{max-width:52em}
 .zc{font-size:1.05rem;font-weight:700;margin:1.2rem 0 .6rem;padding-bottom:.4rem;border-bottom:2px solid var(--ink)}
 .za,.zk{display:grid;grid-template-columns:4.5rem minmax(0,1fr);gap:.6rem;padding:.55rem 0;line-height:1.8;font-size:1rem}
 .za{border-bottom:1px solid var(--line)}.za b{color:var(--red);white-space:nowrap}
@@ -455,7 +457,8 @@ async function loadAll(){
   }
   /* Google 同時收到太多請求會回 429，改為最多 10 個一批，失敗再試 2 次 */
   const jobs = [];
-  const get = async (id,s)=>{ for(let i=0;;i++){ try{ return await gv(id,s); }catch(e){ if(i>1) throw e; await new Promise(r=>setTimeout(r,600*(i+1))); } } };
+  let fail=0;   /* 一開始就連續 10 次失敗＝連不到 Google，直接用內建資料，不再重試 */
+  const get = async (id,s)=>{ for(let i=0;;i++){ try{ return await gv(id,s); }catch(e){ if(++fail>=10&&!LOADED.size){ jobs.length=0; throw e; } if(i>1) throw e; await new Promise(r=>setTimeout(r,600*(i+1))); } } };
   for(const [k,cfg] of Object.entries(CONFIG)){
     if(!cfg.id) continue;
     for(const s of cfg.sheets){
@@ -1001,7 +1004,7 @@ themePage(n){
   bodyHTML:`<section class="blk"><h2>（1）學校及各學院每生收費標準</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">113、114 學年度，單位：元/每學期</p>${feeTable()}</section>
   <section class="blk"><h2>（2）學校及各學院每生平均教學成本</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p><p style="margin-bottom:.4rem">全校教學成本為 10 億 1,902 萬元。</p>${costTable('教學成本')}
   <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85"><li>教學成本＝教學研究及訓輔支出＋行政管理支出＋獎助學金支出＋圖書期刊（當年增加數）。</li><li>教學成本除可歸屬各學院經費列為該學院之成本，其餘均以該院學生人數占全校學生人數之比率分攤。</li><li>學生人數：以實際註冊繳費人數計算共 3,834 人（114 學年度第 2 學期教務處報部資料，含學士班、碩士（專）班、博士班，不計延畢生）。</li></ol></section>
-  <section class="blk"><h2>（3）學校及各學院學雜費標準占平均每生教學成本比率</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p>${costTable('學雜費占成本')}</section>`,
+  <section class="blk"><h2>（3）學校及各學院學雜費標準占平均每生教學成本比率</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度，單位：元/一學年</p>${costTable('學雜費占成本')}</section>`,
   owner:'教務處／會計室'});},
 
 '3-2'(){ return pageShell({key:'3-2',section:'學雜費與就學補助資訊',ref:{file:'S3',sheet:'支出估算'},badge:'114學年度',
@@ -1329,7 +1332,9 @@ function showStatus(){
   el.className='dstat '+(ok?'on':'off');
   el.innerHTML=`<i></i><span>${ok?`資料來源：Google 試算表（${LOADED.size} 個分頁，讀取於 ${t}）`:'目前顯示內建資料（試算表未連線）'}</span><button type="button" onclick="location.reload()">重新讀取</button>`;
 }
-loadAll().finally(()=>{ normalizeAll(); render(); showStatus(); });
+/* 最多等 6 秒就先顯示內建資料；之後讀到的總表資料在切換頁面時生效 */
+const loading = loadAll().catch(()=>{});
+Promise.race([loading, new Promise(r=>setTimeout(r,6000))]).then(()=>{ normalizeAll(); render(); showStatus(); return loading; }).then(()=>normalizeAll());
 </script>
 </body>
 </html>
