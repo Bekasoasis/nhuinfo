@@ -584,7 +584,7 @@ const themeList = ()=> rows('S1','特色主題').filter(r=>String(r[0]).trim() &
 window.bdTab=(b,i)=>{const w=b.closest('.wrap')||document;w.querySelectorAll('.bt-tabs button').forEach((x,j)=>x.classList.toggle('on',j===i));w.querySelectorAll('.bt-pane').forEach((x,j)=>x.classList.toggle('on',j===i));};
 /* 頁面順序與名稱依教育部「大專校院財務資訊公開內容架構表」（116 年度要點修正草案手冊附件二），不可任意調動；
    架構表以外的自行新增項目一律排在該類最後（架構表說明 2）。 */
-/* 標題文字逐字照架構表，不可改寫；TITLES＝第二層（頁面標題），TABS＝頁籤與選單（一個第二層拆成多頁時顯示第三層） */
+/* 標題文字照架構表，不可改寫；架構表給學校看的填寫提示與「包括…」括號說明不顯示（使用者 115.12.22 指定）；TITLES＝第二層（頁面標題），TABS＝頁籤與選單（一個第二層拆成多頁時顯示第三層） */
 const TITLES = {
  '1-1':"1. 學校沿革",
  '1-2':"2. 組織架構",
@@ -593,8 +593,8 @@ const TITLES = {
  '1-5':"5. 學校績效表現",
  '1-6':"6. 私立學校董事會相關資訊",
  '1-7':"特色主題專區",
- '2-1':"1. 學校收入支出分析（各項指標除量化數據外，請輔以適度文字說明）",
- '2-2':"1. 學校收入支出分析（各項指標除量化數據外，請輔以適度文字說明）",
+ '2-1':"1. 學校收入支出分析",
+ '2-2':"1. 學校收入支出分析",
  '2-3':"收支總覽",
  '3-1':"1. 學雜費與就學補助資訊",
  '3-2':"1. 學雜費與就學補助資訊",
@@ -619,12 +619,12 @@ const TABS = {
  '1-5':["5. 學校績效表現"],
  '1-6':["6. 私立學校董事會相關資訊"],
  '1-7':["特色主題專區"],
- '2-1':["（1）近3年學校收入分析（學校經費來源）：各項收入占學校總收入比率（建議以圖表呈現，並輔以文字說明）"],
- '2-2':["（2）近3年學校支出分析（學校經費用途）：各項支出占學校總支出比率（建議以圖表呈現，輔以文字說明）"],
+ '2-1':["（1）近3年學校收入分析（學校經費來源）：各項收入占學校總收入比率"],
+ '2-2':["（2）近3年學校支出分析（學校經費用途）：各項支出占學校總支出比率"],
  '2-3':["收支總覽"],
  '3-1':["（1）學校及各學院每生收費標準", "（2）學校及各學院每生平均教學成本", "（3）學校及各學院學雜費標準占平均每生教學成本比率"],
- '3-2':["（4）學生在學期間教育支出估算（包括學雜費、住宿費、生活費概算）"],
- '3-3':["（5）政府、學校與民間機構提供之各項助學措施資訊（包括獎助學金、就學貸款與工讀機會）"],
+ '3-2':["（4）學生在學期間教育支出估算"],
+ '3-3':["（5）政府、學校與民間機構提供之各項助學措施資訊"],
  '3-4':["（6）在校生申請就學貸款/獎助學金/學雜費減免之金額、人數及比率"],
  '3-5':["2. 學雜費調整之用途規劃說明"],
  '3-6':["3. 學雜費調整校內審議程序說明"],
@@ -769,7 +769,7 @@ home(){
     <section class="blk"><h2>（1）近3年學生人數（分大學部、研究所、進修部及在職專班）與變動趨勢圖</h2>${interactive('i13a',{key:'S1',sheet:'學生人數',type:'bar',stack:true})}</section>
     <section class="blk"><h2>（2）近3年教職員人數與變動趨勢圖</h2>${interactive('i13b',{key:'S1',sheet:'教職員人數',type:'bar'})}</section>
     <section class="blk"><h2>（3）近3年生師比與變動趨勢圖</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">生師比＝學生數÷（專任＋兼任÷4）</p>${interactive('i13c',{key:'S1',sheet:'生師比',type:'line',scale:true})}</section>
-    <section class="blk"><h2>（4）每生校地及校舍（或樓地板）面積（以公頃為單位）</h2><h3 style="font-size:1.05rem;margin:.2rem 0 .4rem">每生使用空間（㎡／人）</h3><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">圖表以平方公尺呈現，1 公頃＝10,000 平方公尺。</p>${interactive('i13d',{key:'S1',sheet:'學生使用空間',type:'bar'})}${part(0)}</section>
+    <section class="blk"><h2>（4）每生校地及校舍（或樓地板）面積</h2><h3 style="font-size:1.05rem;margin:.2rem 0 .4rem">每生使用空間（㎡／人）</h3><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">圖表以平方公尺呈現，1 公頃＝10,000 平方公尺。</p>${interactive('i13d',{key:'S1',sheet:'學生使用空間',type:'bar'})}${part(0)}</section>
     <section class="blk"><h2>（5）學校圖書資源</h2>${part(1)}</section>
     <section class="blk"><h2>（6）學校設備與資源</h2>${part(2)}${csvLink('資源概況')}</section>`});
   setTimeout(()=>{drawInter('i13a');drawInter('i13b');drawInter('i13c');drawInter('i13d');});
@@ -936,7 +936,7 @@ themePage(n){
 
 '3-2'(){ return pageShell({key:'3-2',section:'學雜費與就學補助資訊',ref:{file:'S3',sheet:'支出估算'},badge:'114學年度',
   fallbackDesc:'<p>學生在學期間教育支出估算，供學生及家長及早進行財務規劃。</p>',
-  bodyHTML:`<section class="blk"><h2>（4）學生在學期間教育支出估算（包括學雜費、住宿費、生活費概算）</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">一學年，單位：元</p>${tbl('S3','支出估算')}
+  bodyHTML:`<section class="blk"><h2>（4）學生在學期間教育支出估算</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">一學年，單位：元</p>${tbl('S3','支出估算')}
   <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85">
   <li>註1：全校學雜費標準係以 114 學年度 5 學院平均學費表達（114 學年度學雜費未調整，與 113 學年度相同）。</li>
   <li>註2：平安保險費依 114 學年度公開招標作業結果（不含教育部補助）。</li>
@@ -950,7 +950,7 @@ themePage(n){
 
 '3-3'(){ return pageShell({key:'3-3',section:'學雜費與就學補助資訊',ref:{file:'S3',sheet:'助學措施'},
   fallbackDesc:'<p>政府、學校與民間機構提供之各項助學措施資訊，請點選資訊來源連結查詢最新申請公告。</p>',
-  bodyHTML:`<section class="blk"><h2>（5）政府、學校與民間機構提供之各項助學措施資訊（包括獎助學金、就學貸款與工讀機會）</h2><div class="tscroll"><table><thead><tr><th scope="col">提供單位</th><th scope="col">資訊來源</th></tr></thead><tbody>${(()=>{const rs=rows('S3','助學措施').filter(r=>String(r[0]||'').trim());const g={};rs.forEach(r=>{const k=String(r[0]).trim();(g[k]=g[k]||[]).push(r)});return Object.keys(g).map(k=>`<tr><td>${k}</td><td>${g[k].map((r,i)=>(g[k].length>1?(i+1)+'. ':'')+link(String(r[2]||'').trim(),String(r[1]||'').trim())).join('<br>')}</td></tr>`).join('')})()}</tbody></table></div>${csvLink('助學措施')}</section>`, owner:'學務處'});},
+  bodyHTML:`<section class="blk"><h2>（5）政府、學校與民間機構提供之各項助學措施資訊</h2><div class="tscroll"><table><thead><tr><th scope="col">提供單位</th><th scope="col">資訊來源</th></tr></thead><tbody>${(()=>{const rs=rows('S3','助學措施').filter(r=>String(r[0]||'').trim());const g={};rs.forEach(r=>{const k=String(r[0]).trim();(g[k]=g[k]||[]).push(r)});return Object.keys(g).map(k=>`<tr><td>${k}</td><td>${g[k].map((r,i)=>(g[k].length>1?(i+1)+'. ':'')+link(String(r[2]||'').trim(),String(r[1]||'').trim())).join('<br>')}</td></tr>`).join('')})()}</tbody></table></div>${csvLink('助學措施')}</section>`, owner:'學務處'});},
 
 '3-4'(){
   const scholar = `<section class="blk"><h3 class="pg">112–114 學年度獎助學金經費與每生獎助金額（元）</h3>
@@ -985,7 +985,7 @@ themePage(n){
   bodyHTML:`<div class="notice">本校 <b>115 學年度未申請調整學雜費</b>，依「專科以上學校學雜費收取辦法」規定，調整相關公告項目免公告。</div><div style="height:2rem"></div>
   <section class="blk"><h2>（1）調整後學雜費使用情況</h2><p>115 學年度未申請調整，免公告。</p></section>
   <section class="blk"><h2>（2）學雜費調整理由、計算方法</h2><p>115 學年度未申請調整，免公告。</p></section>
-  <section class="blk"><h2>（3）支用計畫（包括學雜費調整後預計增加之學習資源）</h2><p>115 學年度未申請調整，免公告。</p></section>`,
+  <section class="blk"><h2>（3）支用計畫</h2><p>115 學年度未申請調整，免公告。</p></section>`,
   owner:'教務處'});},
 
 '3-6'(){ return pageShell({key:'3-6',section:'學雜費與就學補助資訊',ref:null,
