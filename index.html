@@ -766,7 +766,9 @@ themePage(n){
              : `<li><div>${body}<i class="dt off todo">連結待補</i></div></li>`; };
   return pageShell({key:'1-7',section:'校務資訊說明',ref:{file:'S1',sheet:'畢業生流向文件'},badge:'114年',
     fallbackDesc:'',
-    bodyHTML:`${empTrack()}<section class="blk"><h2>畢業生流向調查</h2>
+    bodyHTML:`<section class="blk"><h2>辦學績效</h2>
+      <ul class="dl2"><li><a href="https://www3.nhu.edu.tw/Web/Pages?v=1&amp;mid=2600&amp;n=%E8%BE%A6%E5%AD%B8%E7%B8%BE%E6%95%88" target="_blank" rel="noopener"><b>1</b><span>辦學績效（南華大學網站）</span><i class="dt">查看 ↗</i></a></li></ul></section>
+    ${empTrack()}<section class="blk"><h2>畢業生流向調查</h2>
       ${cats.map(c=>{const it=docs.filter(r=>String(r[0]).trim()===c);
         return `<div class="dg"><h3>${c}<small>${it.length} 份</small></h3><ul class="dl2 ${it.length>4?'two':''}">${it.map(item).join('')}</ul></div>`}).join('')}
     </section>
