@@ -37,7 +37,8 @@ img{max-width:100%}
 #menu h2{font-size:1rem;letter-spacing:.08em;color:var(--ink);margin:1.4rem 0 .4rem;padding-bottom:.5rem;border-bottom:2px solid var(--ink);font-weight:700}
 #menu .cols{display:block}
 #menu a{display:block;color:var(--ink);padding:.45rem 0;border-bottom:1px solid var(--line);font-size:1rem}
-#menu a:hover{color:var(--red);padding-left:.3rem;transition:padding .15s}
+#menu a.lv2{font-weight:600}#menu a.lv3{padding-left:1.2rem}
+#menu a:hover{color:var(--red);transition:padding .15s}
 .topbar{display:flex;align-items:center;gap:1rem;padding:.9rem clamp(1rem,4vw,2.4rem);border-bottom:1px solid var(--line);background:#fff}
 .topbar img{height:46px;width:46px;flex:none}
 .topbar .t1{font-weight:700;font-size:1.12rem;letter-spacing:.06em;line-height:1.4}
@@ -120,6 +121,7 @@ a.navcard:hover h3{color:var(--red)}
 .subnav a{display:flex;align-items:center;min-width:0;font-size:1rem;line-height:1.5;padding:.7rem 0 .6rem;border-bottom:3px solid transparent;color:#444;overflow-wrap:anywhere}
 #main section.blk>h2{scroll-margin-top:96px}
 @media(max-width:600px){.subnav .in{grid-template-columns:1fr 1fr;gap:0 1rem}}
+.subnav a.lv2{font-weight:600;color:var(--ink)}.subnav a.head{grid-column:1/-1;padding-bottom:.1rem;border-bottom:0}.subnav a.nl{grid-column-start:1}
 .subnav a:hover{color:var(--ink)}
 .subnav a.on{border-bottom-color:var(--red);color:var(--ink);font-weight:700}
 .actions{display:flex;flex-wrap:wrap;gap:.7rem;align-items:center;border-top:1px solid var(--line);padding-top:1rem}
@@ -690,13 +692,18 @@ const TABS = {
 /* 頁籤與選單只放標號和主標題，括號內的說明留在頁內標題；一頁有多個項目時各自一個選項，網址為 #/3-1-2 這種寫法 */
 const tabText = t => { const m = t.match(/^(（\d+）)?(.*)$/); return (m[1]||'')+m[2].replace(/（[^）]*）/g,''); };
 const tabItems = p => TABS[p].map((t,i)=>({p, i, href:'#/'+p+(i?'-'+(i+1):''), t:tabText(t)}));
+/* 第二層底下拆成（1）（2）…時，先列第二層標題再列各項；同一區的其他第二層項目與它同級 */
+const navItems = s => { let last=''; const L=s.pages.flatMap(p=>{ const its=tabItems(p); if(TABS[p][0]===TITLES[p]){ last=''; return its.map(x=>({...x,cls:'lv2'})); }
+  const head = last===TITLES[p] ? [] : [{p, i:-1, href:its[0].href, t:TITLES[p], cls:'lv2 head'}]; last=TITLES[p]; return [...head, ...its.map(x=>({...x,cls:'lv3'}))]; });
+  if(!L.some(x=>x.cls==='lv3')) return L.map(x=>({...x,cls:''}));
+  return L.map((x,i)=>x.cls==='lv2'&&i&&L[i-1].cls==='lv3'?{...x,cls:'lv2 nl'}:x); };
 const HIDDEN = new Set(['6-1']); /* 暫不公開的頁面，直接輸入網址會回首頁 */
 function toggleMenu(open){
   const m=document.getElementById('menu');
   if(open){
     document.getElementById('menuBody').innerHTML = NAV.slice(1).map(s=>`
-      <section><h2>${s.label}</h2><div class="cols">${s.pages.flatMap(tabItems).map(x=>
-        `<a href="${x.href}" onclick="toggleMenu(false)">${x.t}</a>`).join('')}</div></section>`).join('');
+      <section><h2>${s.label}</h2><div class="cols">${navItems(s).map(x=>
+        `<a class="${x.cls}" href="${x.href}" onclick="toggleMenu(false)">${x.t}</a>`).join('')}</div></section>`).join('');
     m.classList.add('open');
   } else m.classList.remove('open');
 }
@@ -1317,7 +1324,7 @@ function render(){
   if(s && s.pages){
     sn.hidden = false;
     document.getElementById('subnavIn').innerHTML =
-      s.pages.flatMap(tabItems).map(x=>`<a href="${x.href}"${x.p===cur&&x.i===part?' class="on" aria-current="page"':''}>${x.t}</a>`).join('');
+      navItems(s).map(x=>{const on=x.p===cur&&x.i===part;return `<a href="${x.href}" class="${x.cls}${on?' on':''}"${on?' aria-current="page"':''}>${x.t}</a>`}).join('');
   } else sn.hidden = true;
   const goal = part ? document.querySelectorAll('#main section.blk>h2')[part] : null;
   if(goal) goal.scrollIntoView(); else scrollTo({top:0});
