@@ -230,7 +230,7 @@ a.navcard:hover h3{color:var(--red)}
 .pg{font-size:1.1rem;margin:1.6rem 0 .7rem}.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:1rem}
 .pcard{display:flex;flex-direction:column;border:1px solid var(--line);border-top:4px solid var(--red);border-radius:8px;padding:1rem 1.2rem;background:#fff}
 .pcard .py{color:var(--sub);font-size:1rem}.pcard h4{font-size:1.1rem;margin:.2rem 0 .3rem}.pcard .pv{font-size:1.9rem;font-weight:700;color:var(--red);line-height:1.3}.pcard .pv.todo{color:#c00000}
-.pcard .pn{font-size:1rem;margin:.4rem 0 .8rem}.pcard .ps{margin-top:auto;padding-top:.6rem;border-top:1px solid var(--line);font-size:1rem;color:var(--sub)}
+.pcard .pn{font-size:1rem;margin:.4rem 0 .2rem}
 .dl2{list-style:none;display:grid;gap:0 2rem}
 .dl2.two{grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr))}
 .dl2 a,.dl2 div{display:grid;grid-template-columns:2.4rem minmax(0,1fr) auto;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--line);color:var(--ink);font-size:1rem;line-height:1.55}
@@ -901,8 +901,8 @@ home(){
     <section class="blk"><h2>（3）其他與學校績效表現有關之訊息</h2>
       <h3 class="pg">畢業生就業率（${EMP_RATE[0][0]}–${EMP_RATE[EMP_RATE.length-1][0]} 年調查）</h3><div class="chart" id="c15" style="height:360px" role="img" aria-label="歷年畢業生就業率長條圖，數值見下表"></div>
       <div class="tscroll"><table><thead><tr><th scope="col">調查年度</th>${EMP_RATE.map(r=>`<th scope="col">${r[0]} 年</th>`).join('')}</tr></thead><tbody><tr><td>就業率</td>${EMP_RATE.map(r=>`<td>${r[1].toFixed(2)}%</td>`).join('')}</tr></tbody></table></div>
-      <p style="font-size:1rem;color:var(--sub);margin-top:.5rem">縱軸自 90% 起。出處：<a href="https://nhuwebfile.nhu.edu.tw/UploadedFiles/2026/1/d4bfb8cf-b1b0-4e7c-9bf1-346fc074d3e2.pdf" target="_blank" rel="noopener">本校畢業生流向公告 ↗</a></p>
-      ${[...new Set(PERF_CARDS.map(c=>c[0]))].map(g=>`<h3 class="pg">${g}</h3><div class="pcards">${PERF_CARDS.filter(c=>c[0]===g).map(([,t,v,y,n,src,u])=>`<article class="pcard"><div class="py">${y}</div><h4>${t}</h4><p class="pv${v==='待確認'?' todo':''}">${v}</p><p class="pn">${n}</p><p class="ps">出處：<a href="${u}" target="_blank" rel="noopener">${src} ↗</a></p></article>`).join('')}</div>`).join('')}
+      <p style="font-size:1rem;color:var(--sub);margin-top:.5rem">縱軸自 90% 起。</p>
+      ${[...new Set(PERF_CARDS.map(c=>c[0]))].map(g=>`<h3 class="pg">${g}</h3><div class="pcards">${PERF_CARDS.filter(c=>c[0]===g).map(([,t,v,y,n])=>`<article class="pcard"><div class="py">${y}</div><h4>${t}</h4><p class="pv${v==='待確認'?' todo':''}">${v}</p><p class="pn">${n}</p></article>`).join('')}</div>`).join('')}
       <p style="font-size:1rem;margin-top:1rem">更多辦學績效請見<a href="https://www3.nhu.edu.tw/Web/Pages?v=1&amp;mid=12129&amp;n=%E8%BE%A6%E5%AD%B8%E7%B8%BE%E6%95%88%E8%AA%AA%E6%98%8E%E9%A0%81%E9%9D%A2" target="_blank" rel="noopener">南華大學網站「辦學績效」↗</a></p></section>`,
     owner:'校務發展組／職涯發展處'});
 },
@@ -1168,9 +1168,8 @@ const VISION = {"lead": "本校為宗教辦學，星雲大師創設本校之初�
 /* 歷年畢業生就業率：[調查年度, %]；新年度公告後加一列 */
 const EMP_RATE = [[108,94.66],[109,93.17],[110,95.42],[111,94.32],[112,94.49],[113,92.57],[114,95.88]];
 /* 辦學績效圖卡：[分組, 項目, 數字或結果, 年度, 說明, 出處, 網址]；新增一張＝加一列。沒有出處或數字對不上者填「待確認」 */
+/* 出處只留作核對，頁面不顯示；「招生與就業」兩張卡（註冊率、雇主滿意度）已刪除（使用者 115.12.22 指示） */
 const PERF_CARDS = [
-  ["招生與就業", "全校新生註冊率", "90.95%", "115 學年度", "114 學年度 91.76%、113 學年度 88.88%（含境外生）", "教育部大專校院校務資訊公開平臺 學12-3", "https://udb.moe.edu.tw/"],
-  ["招生與就業", "雇主滿意度", "88.85%", "114 年度", "113 年度 89.62%、112 年度 89.25%", "本校畢業生流向公告", "https://nhuwebfile.nhu.edu.tw/UploadedFiles/2026/1/d4bfb8cf-b1b0-4e7c-9bf1-346fc074d3e2.pdf"],
   ["評鑑與國際排名", "大學校院校務評鑑（第三週期）", "通過", "112 年度下半年", "認可效期 6 年", "高等教育評鑑中心", "https://www.heeact.edu.tw/media/21229/%E5%8D%97%E8%8F%AF%E5%A4%A7%E5%AD%B8.pdf"],
   ["評鑑與國際排名", "THE 世界大學影響力排名", "801–1000 名", "115 年（2026）", "全球排名區間", "Times Higher Education", "https://www.timeshighereducation.com/cn/world-university-rankings/nanhua-university"],
   ["評鑑與國際排名", "QS 亞洲大學排名", "1001–1100 名", "2027 年版（115 年 11 月公布）", "東亞第 482 名", "大學新聞網", "https://www.unews.com.tw/News/Info/11754"],
