@@ -272,6 +272,34 @@ table.demo th,table.demo tbody td,table.demo tbody td b{color:#c00000 !important
 .yd-hint{color:var(--sub);font-size:1rem;padding:.6rem 0}
 .yd-t{font-size:1.05rem;font-weight:700;margin:.4rem 0 .6rem;display:flex;gap:.5rem;align-items:baseline;flex-wrap:wrap}
 .yd-t small{font-size:1rem;font-weight:400;color:var(--sub)}
+/* 收費與成本表（3-1）：類別分組、大學部／研究所兩層表頭 */
+table.fee td,table.fee th{padding:.72rem .9rem}
+table.fee thead th{border-bottom:1px solid var(--line);vertical-align:bottom;line-height:1.35}
+table.fee thead tr:last-child th,table.fee thead th[rowspan]{border-bottom:2px solid var(--ink)}
+table.fee th.lv{text-align:center}
+table.fee th small{display:block;font-weight:400;color:var(--sub);font-size:.875rem;white-space:nowrap}
+table.fee .gs{border-left:1px solid #cfdcd2}
+table.fee tr.cat th{background:var(--red);color:#fff;font-size:1.0625rem;padding:.5rem .9rem;border-bottom:0}
+table.fee tbody tr:nth-child(even) td{background:#f8fbf8}
+table.fee tbody tr:hover td{background:var(--red-t)}
+table.fee td.nm{font-weight:500;line-height:1.45}
+table.fee td.nm small{display:block;font-weight:400;color:var(--sub);font-size:.875rem}
+table.fee td.now{font-weight:700}
+table.fee td.old{color:var(--sub)}
+table.fee .tag{display:inline-block;padding:.1rem .6rem;border-radius:99px;background:#edf1ee;color:#4a5a50;font-size:.9375rem;white-space:nowrap}
+table.fee .tag.chg{background:#fdecea;color:var(--neg);font-weight:700}
+table.fee td .tag.m{display:none}
+table.fee td.st,table.fee th.st{text-align:center}
+table.fee tr.all td{background:var(--red-t);font-weight:700;border-top:2px solid var(--ink)}
+@media(max-width:600px){
+ table.fee{font-size:.9375rem}
+ table.fee td,table.fee th{padding:.6rem .35rem;font-size:.9375rem}
+ table.fee thead th{white-space:normal}
+ table.fee th small,table.fee td.nm small{white-space:normal}
+ table.fee tr.cat th{padding:.45rem .5rem}
+ table.fee .st{display:none}
+ table.fee td .tag.m{display:table;margin-top:.2rem;font-size:.8125rem;padding:0 .45rem}
+}
 table.yd{width:100%;border-collapse:collapse}
 table.yd th,table.yd td{padding:.55rem .8rem;border-bottom:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.yd th[scope=row],table.yd thead th:first-child{text-align:left;font-weight:500}
@@ -619,8 +647,8 @@ const TABS = {
  '1-5':["5. 學校績效表現"],
  '1-6':["6. 私立學校董事會相關資訊"],
  '1-7':["特色主題專區"],
- '2-1':["（1）近3年學校收入分析（學校經費來源）：各項收入占學校總收入比率"],
- '2-2':["（2）近3年學校支出分析（學校經費用途）：各項支出占學校總支出比率"],
+ '2-1':["（1）近3年學校收入分析：各項收入占學校總收入比率"],
+ '2-2':["（2）近3年學校支出分析：各項支出占學校總支出比率"],
  '2-3':["收支總覽"],
  '3-1':["（1）學校及各學院每生收費標準", "（2）學校及各學院每生平均教學成本", "（3）學校及各學院學雜費標準占平均每生教學成本比率"],
  '3-2':["（4）學生在學期間教育支出估算"],
@@ -674,6 +702,27 @@ function tbl(k,n,map,negCols=[]){
   const dm = isDemo(k,n) || rows(k,n).some(r=>/（示範）/.test(r.join('')));
   return `${dm?demoNote:''}<div class="tscroll"><table${dm?' class="demo"':''}><thead><tr>${heads(k,n).map(h=>`<th scope="col">${h}</th>`).join('')}</tr></thead>
   <tbody>${body.map(r=>`<tr>${r.map((c,i)=>`<td${negCols.includes(i)&&String(c).startsWith('-')?' class="neg"':''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${csvLink(n)}`;
+}
+
+/* 收費標準：欄名為「大學部 114」「研究所 114」這種寫法時分組呈現；欄名改變而認不出時退回一般表格 */
+function feeTable(){
+  const hs=heads('S3','收費標準').map(h=>String(h).trim()), R=rows('S3','收費標準').filter(r=>String(r[1]||'').trim());
+  const cols=hs.map((h,i)=>{const m=h.match(/^(大學部|研究所)\s*(\d{3})$/);return m?{i,g:m[1],y:+m[2]}:null}).filter(Boolean);
+  const st=hs.indexOf('調整情形');
+  if(!cols.length||hs[0]!=='類別'||st<0||cols.length+3!==hs.length) return tbl('S3','收費標準',r=>r.map(fmt));
+  const gs=[...new Set(cols.map(c=>c.g))], last=Math.max(...cols.map(c=>c.y)), C=gs.flatMap(g=>cols.filter(c=>c.g===g).map((c,j)=>({...c,first:!j})));
+  const tag=(v,m)=>v?`<span class="tag${m?' m':''}${v==='未調整'?'':' chg'}">${v}</span>`:'';
+  const name=v=>{const [a,...b]=String(v).split('－');return b.length?`<small>${a}</small>${b.join('－')}`:a};
+  let cat=null;
+  const body=R.map(r=>{const k=String(r[0]).trim(), band=k!==cat?`<tr class="cat"><th scope="colgroup" colspan="${C.length+2}">${k}</th></tr>`:''; cat=k; const v=String(r[st]||'').trim();
+    return `${band}<tr><td class="nm">${name(r[1])}${tag(v,1)}</td>${C.map(c=>`<td class="nr ${c.first?'gs ':''}${c.y===last?'now':'old'}">${fmt(r[c.i])}</td>`).join('')}<td class="st gs">${tag(v)}</td></tr>`}).join('');
+  return `<div class="tscroll"><table class="fee"><thead><tr><th scope="col" rowspan="2">${hs[1]}</th>${gs.map(g=>`<th scope="colgroup" class="lv gs" colspan="${cols.filter(c=>c.g===g).length}">${g}</th>`).join('')}<th scope="col" rowspan="2" class="st gs">${hs[st]}</th></tr>
+  <tr>${C.map(c=>`<th scope="col" class="nr${c.first?' gs':''}">${c.y}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>${csvLink('收費標準')}`;
+}
+/* 教學成本、學雜費占成本：欄名的單位與代號放第二行，全校列加底色 */
+function costTable(n){
+  const th=h=>{const m=String(h).match(/^([^（(]+)([（(].*)$/);return m?`${m[1]}<small>${m[2]}</small>`:h};
+  return `<div class="tscroll"><table class="fee"><thead><tr>${heads('S3',n).map((h,i)=>`<th scope="col"${i?' class="nr"':''}>${th(h)}</th>`).join('')}</tr></thead><tbody>${rows('S3',n).map(r=>`<tr${String(r[0]).trim()==='全校'?' class="all"':''}>${r.map((c,i)=>`<td class="${i?'nr':'nm'}${i&&i===r.length-1?' now':''}">${fmt(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${csvLink(n)}`;
 }
 
 function mkChart(id, option){
@@ -766,10 +815,10 @@ home(){
   const html = pageShell({key:'1-3',section:'校務資訊說明',ref:{file:'S1',sheet:'學生人數'},noDesc:true,
     fallbackDesc:'<p>近年學生、教職員人數與生師比。可勾選學年度與項目進行跨年度比較。</p>',
     bodyHTML:`
-    <section class="blk"><h2>（1）近3年學生人數（分大學部、研究所、進修部及在職專班）與變動趨勢圖</h2>${interactive('i13a',{key:'S1',sheet:'學生人數',type:'bar',stack:true})}</section>
+    <section class="blk"><h2>（1）近3年學生人數與變動趨勢圖</h2>${interactive('i13a',{key:'S1',sheet:'學生人數',type:'bar',stack:true})}</section>
     <section class="blk"><h2>（2）近3年教職員人數與變動趨勢圖</h2>${interactive('i13b',{key:'S1',sheet:'教職員人數',type:'bar'})}</section>
     <section class="blk"><h2>（3）近3年生師比與變動趨勢圖</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">生師比＝學生數÷（專任＋兼任÷4）</p>${interactive('i13c',{key:'S1',sheet:'生師比',type:'line',scale:true})}</section>
-    <section class="blk"><h2>（4）每生校地及校舍（或樓地板）面積</h2><h3 style="font-size:1.05rem;margin:.2rem 0 .4rem">每生使用空間（㎡／人）</h3><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">圖表以平方公尺呈現，1 公頃＝10,000 平方公尺。</p>${interactive('i13d',{key:'S1',sheet:'學生使用空間',type:'bar'})}${part(0)}</section>
+    <section class="blk"><h2>（4）每生校地及校舍面積</h2><h3 style="font-size:1.05rem;margin:.2rem 0 .4rem">每生使用空間（㎡／人）</h3><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">圖表以平方公尺呈現，1 公頃＝10,000 平方公尺。</p>${interactive('i13d',{key:'S1',sheet:'學生使用空間',type:'bar'})}${part(0)}</section>
     <section class="blk"><h2>（5）學校圖書資源</h2>${part(1)}</section>
     <section class="blk"><h2>（6）學校設備與資源</h2>${part(2)}${csvLink('資源概況')}</section>`});
   setTimeout(()=>{drawInter('i13a');drawInter('i13b');drawInter('i13c');drawInter('i13d');});
@@ -789,7 +838,9 @@ home(){
     <section class="blk"><h2>（2）學校未來發展願景或短中長程發展需求</h2><div class="txt">${ps(vis)}</div>
       <h3 class="pg">學校未來發展願景</h3><div class="vis"><p>${VISION.lead}</p><ol>${VISION.works.map(([t,d])=>`<li><b>${t}</b>：${d}</li>`).join('')}</ol>${ps(VISION.green)}</div>
       <h3 class="pg">短中長程發展需求</h3><div class="vis"><p>${VISION.need}</p></div>
-      <div class="axes">${VISION.axes.map(([t,d])=>`<div><h4>${t}</h4><p>${d}</p></div>`).join('')}</div></section>
+      <div class="axes">${VISION.axes.map(([t,d])=>`<div><h4>${t}</h4><p>${d}</p></div>`).join('')}</div>
+      <h3 class="pg">重大資產支出項目</h3><div class="vis"><p>以下摘錄 112–116 學年度校務發展計畫（113 學年度滾動修正）中，與校園建設、教學及研究設備有關的規劃方向。</p></div>
+      <div class="axes">${ASSETS.map(([t,L,pg])=>`<div><h4>${t}</h4><div>${L.map(x=>`<p>${x}</p>`).join('')}<p style="font-size:.9rem;color:var(--sub)">計畫書${pg}</p></div></div>`).join('')}</div></section>
     <section class="blk"><h2>（3）學校SWOT分析</h2><div class="swot">${[['S','優勢','s'],['W','劣勢','w'],['O','機會','o'],['T','威脅','t']].map(cell).join('')}</div>
       ${['SO','ST','WO','WT'].some(k=>sw[k])?`<h3 style="font-size:1.05rem;margin:1.6rem 0 .6rem">TOWS 策略</h3><div class="swot">${[['SO','優勢 × 機會','s'],['ST','優勢 × 威脅','t'],['WO','劣勢 × 機會','o'],['WT','劣勢 × 威脅','w']].map(cell).join('')}</div>`:''}</section>`});
 },
@@ -928,10 +979,10 @@ themePage(n){
 '3-1'(){ return pageShell({key:'3-1',section:'學雜費與就學補助資訊',ref:{file:'S3',sheet:'收費標準'},
   fallbackDesc:'<p>各學院每生收費標準、平均教學成本與學雜費占成本比率。</p>',
   noDesc:true,desc:'<p>本校各學院大學部及研究所每生收費標準如下表所示，本校自 92 學年度起皆未調漲學雜費。</p>',badge:'114學年度',
-  bodyHTML:`<section class="blk"><h2>（1）學校及各學院每生收費標準</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">113、114 學年度，單位：元</p>${tbl('S3','收費標準',r=>r.map(fmt))}</section>
-  <section class="blk"><h2>（2）學校及各學院每生平均教學成本</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p><p style="margin-bottom:.4rem">全校教學成本為 10 億 1,902 萬元。</p>${tbl('S3','教學成本',r=>r.map(fmt))}
+  bodyHTML:`<section class="blk"><h2>（1）學校及各學院每生收費標準</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">113、114 學年度，單位：元/每學期</p>${feeTable()}</section>
+  <section class="blk"><h2>（2）學校及各學院每生平均教學成本</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p><p style="margin-bottom:.4rem">全校教學成本為 10 億 1,902 萬元。</p>${costTable('教學成本')}
   <ol style="font-size:1rem;color:var(--sub);margin-top:.8rem;padding-left:1.3rem;line-height:1.85"><li>教學成本＝教學研究及訓輔支出＋行政管理支出＋獎助學金支出＋圖書期刊（當年增加數）。</li><li>教學成本除可歸屬各學院經費列為該學院之成本，其餘均以該院學生人數占全校學生人數之比率分攤。</li><li>學生人數：以實際註冊繳費人數計算共 3,834 人（114 學年度第 2 學期教務處報部資料，含學士班、碩士（專）班、博士班，不計延畢生）。</li></ol></section>
-  <section class="blk"><h2>（3）學校及各學院學雜費標準占平均每生教學成本比率</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p>${tbl('S3','學雜費占成本',r=>r.map(fmt))}</section>`,
+  <section class="blk"><h2>（3）學校及各學院學雜費標準占平均每生教學成本比率</h2><p style="font-size:1rem;color:var(--sub);margin-bottom:.4rem">114 學年度</p>${costTable('學雜費占成本')}</section>`,
   owner:'教務處／會計室'});},
 
 '3-2'(){ return pageShell({key:'3-2',section:'學雜費與就學補助資訊',ref:{file:'S3',sheet:'支出估算'},badge:'114學年度',
@@ -1089,6 +1140,8 @@ themePage(n){
 };
 
 /* 1-4（2）發展願景與發展需求：文字取自原校務資訊公開專區 mid=4133；主軸依校務發展計畫第 57–60 頁（1151222） */
+/* 重大資產支出項目：只摘錄計畫書與校園建設、設備有關的文字，不列金額與個別計畫（使用者 115.12.22 指示） */
+const ASSETS = [["主軸A：精進創新教學", ["精進教學軟硬體設備，營造教學友善環境，增進教師教學能力與提升教學滿意度。"], "第 68 頁"], ["主軸D：厚實產學研發", ["健全校內軟硬體資源，提供教師完善的研究環境。"], "第 87 頁"], ["主軸E：追求永續發展", ["從校園建設、資源配置、教學環境設備、行政發展等面向，建設南華成為具有「身心靈平衡」生活機能的「優質大學文化城」。", "營造多元的生態永續校園，創建綠色校園；強化能資源節用的多元措施，多管齊下有效節能。", "推動新設建築符合生態、節能、減廢及健康(EEWH)綠建築指標。"], "第 89、90、97 頁"], ["主軸F：增進全球交流", ["從國際化校園環境建置作為起步，延攬國際高教人才，精進校園國際化行政支持之服務、教學與課程國際化。"], "第 101 頁"], ["主軸G：促進身心靈健康", ["改善體育運動設施，引導學生力行身心靈健康素養與表現。"], "第 106 頁"], ["智慧化校園", ["以建置完善的智慧化校園之軟硬體支援體系，以便利性與實用性的智慧系統為導向，運用物聯網及大數據資料庫結合AI系統導入智慧社群、智慧行政、智慧管理及智慧學習等，以提供全校教職員生一個無所不在的智慧化的教學環境。"], "第 128 頁"]];
 const VISION = {"lead": "本校為宗教辦學，星雲大師創設本校之初心，即在為我國教育盡心、為幫助弱勢學子盡力，故本校秉持「公義與公益的大學」之創校宗旨，推動獎優扶弱措施，創辦前四年入學生免收學雜費，並自103學年度起，入學新生全面採取國立收費。推動服務學習課程，並透過提供多種獎助學金及工讀機會，保障弱勢學生之受教權益，展現了本校善盡社會責任之用心。此外，發行社會責任永續報告及問責報告、推動雲水書車，及投入社區營造，均是本校展現社會責任積極作法。本校112-116學年度校務發展計畫，將持續推動以下工作，展現本校社會責任：", "works": [["國立收費、獎優扶弱", "本校將秉持「公義與公益的大學」之創校宗旨，持續採取國立收費，並推動獎優扶弱措施。"], ["推動服務學習課程", "本校將持續落實「三好校園」的辦學特色，推動服務學習課程、志工服務。"], ["發行社會責任永續報告及問責報告", "本校將持續發行年度社會責任永續報告及年度問責報告。"], ["推動行動圖書館-雲水書車", "本校雲水書車自民國101年11月24日展開服務，由本校圖書館專業團隊負責營運工作，未來將持續進行此項工作。"], ["推廣終身學習", "本校秉承創辦人星雲大師「百萬人興學」之理念，以「取之於社會，用之於社會，發揚終身學習，參與社會服務」做為終身學習之南針，以推動各類推廣服務課程，未來將持續推動。"], ["投入社區營造", "本校積極投入嘉義縣市之社區營造，包括大林慢城計畫、老屋活化計畫等多項社區營造工作，未來積極投入相關工作，實踐大學社會責任。"]], "green": ["環境永續為本校五大辦學特色之一，在「森林校園」的理念下，本校進行校區開發與美化校園時，盡可能維護校地原有之特殊景觀，落實環境永續發展，以期成為一所與自然結合的大學，使本校教職員生皆能在優美的校園環境中教學、研究、學習及工作。", "未來本校將持續推動以下永續策略：1.校園節能減碳、2.廢棄物減量、3.資源回收再利用、4.綠色採購、5.生態環境教育、6.人文素養的提升及生活環保、7.輔導社區無毒耕作及8.投入社區環保教育與服務。", "本校已將17項永續指標融入校務發展主軸與課程，作為實踐及邁向永續發展之標的，並於110年5月12日簽署「綠色辦公」宣言，響應政府「全民綠生活」政策，期許教職同仁一起節能減碳，打造低碳校園，以落實聯合國永續發展目標，與國際接軌邁向環境永續，本校將持續落實綠色大學概念，推動環境永續教育、規劃碳中和校園等，落實廢棄物減量及環境部環保低碳活動，並採取降低碳排放、增加固碳量、增匯作為及認證四策略，以務實漸進穩健的方式達成目標。"], "need": "為確保校務發展之連貫性與永續性，本校落實校訓、自我定位、教育願景、辦學方針、辦學特色及教育理念，賡續107-111學年度校務計畫整體架構，逐年依據執行成效與檢討，111學年度納入聯合國「永續發展目標」(SDGs)，各單位發展方向均註明與SDGs各項的關係；112-116學年度校務發展計畫持續融入SDGs，微調六大發展策略主軸，研提「六大發展策略主軸」；更於113學年度進行112-116學年度校務發展計畫書之滾動式修正，配合政府「打造健康臺灣」的目標，新增「主軸G-促進身心靈健康」。112-116學年度校務發展計畫共有七大發展主軸，各主軸之概述如下：", "axes": [["主軸 A：精進創新教學", "旨在以學生學習為本位之精神下，結合跨域多元化學習、精進課程規劃與設計與教師教學翻轉、強化Capstone課程，透過師生共學與翻轉，以確保學生學習成效，培養學用合一之跨域型人才，進而塑造教學卓越之特色大學。"], ["主軸 B：深化學輔工作", "旨在深化學習輔導機制，並積極陶塑「做好事、說好話、存好心」的三好氛圍，期望以「生命力帶動生命力」作為主要教育理念，亦即老師灌注生命力於教學與輔導活動中，帶動學生將生命力灌注於學習與課外活動中。此主軸結合完善弱勢生輔導機制、全面推動志工理念、推展三好校園及實踐三好品德等層面，以形塑三好友善校園之大學。"], ["主軸 C：強化職涯輔導", "旨在透過四年一貫職涯輔導機制，協助學生職涯探索、就業職能診斷及養成，並透過就業力職能培育學程、校園徵才、企業參訪與推動全校性實習或職場體驗，讓學生提前體驗職場，增強學生職場實務能力，提升學生就業競爭力。"], ["主軸 D：厚實產學研發", "旨在持續強化研發與產學能量，深化區域產學聯盟，精準研發與區域產業合作機制，促進區域產業發展。並提升教師技術應用能力，落實教研與產學接軌。完善學產合一的創新創業生態基地，加速創新創業，厚實產學合作及研究發展。"], ["主軸 E：追求永續發展", "旨在永續環境之理念下，從校園建設、資源配置、教學環境設備、行政發展等面向，建設南華成為具有「身心靈平衡」生活機能的「優質大學文化城」。此主軸架構係整合建立優質教學環境、推動環境與永續發展、打造智慧校園、全面革新行政作業，以及續推綠色大學品牌等層面，以達成「追求永續發展」的目標。"], ["主軸 F：增進全球交流", "旨在結合本校跨國際的佛光山教團系統大學與佛光山全球五大洲三百多個道場的國際化推動優勢，從國際化校園環境建置作為起步，推動學生海外學習、短期海外遊學團、2＋2雙學位、擴大招收境外學生等國際交流與合作，強化學生國際觀並提升國際移動能力。"], ["主軸 G：促進身心靈健康", "旨在塑造學校優勢上，從精準組織、精準策略、精準對象到精準目標，秉持精準評量提升績效與PDCA理念，建調身心靈、體育組織與課程、創設健康運動護照與樂活日、應用物聯網與精準化培訓，循序塑造身心靈健康品牌，不僅南華學生、教職員更健康，更善盡社會責任促使雲嘉嘉社會人士更健康，以形塑本校獨一無二的身心靈健康之特色主軸，以朝向「身心靈健康典範大學」邁進。"]]};
 /* 歷年畢業生就業率：[調查年度, %]；新年度公告後加一列 */
 const EMP_RATE = [[108,94.66],[109,93.17],[110,95.42],[111,94.32],[112,94.49],[113,92.57],[114,95.88]];
@@ -1111,7 +1164,7 @@ const PERF_CARDS = [
 ];
 /* 財務資訊「相關資訊」連結：新增一筆＝加一個 [標題, 網址] */
 const FIN_LINKS = [
-  ['(1) 近 3 年學校收入分析（學校經費來源）：各項收入占學校總收入比率','https://nhuinfo.nhu.edu.tw/Web/Pages?mid=4141&n=(1)%E8%BF%913%E5%B9%B4%E5%AD%B8%E6%A0%A1%E6%94%B6%E5%85%A5%E5%88%86%E6%9E%90%EF%BC%88%E5%AD%B8%E6%A0%A1%E7%B6%93%E8%B2%BB%E4%BE%86%E6%BA%90%EF%BC%89%EF%BC%9A%E5%90%84%E9%A0%85%E6%94%B6%E5%85%A5%E5%8D%A0%E5%AD%B8%E6%A0%A1%E7%B8%BD%E6%94%B6%E5%85%A5%E6%AF%94%E7%8E%87'],
+  ['(1) 近 3 年學校收入分析：各項收入占學校總收入比率','https://nhuinfo.nhu.edu.tw/Web/Pages?mid=4141&n=(1)%E8%BF%913%E5%B9%B4%E5%AD%B8%E6%A0%A1%E6%94%B6%E5%85%A5%E5%88%86%E6%9E%90%EF%BC%88%E5%AD%B8%E6%A0%A1%E7%B6%93%E8%B2%BB%E4%BE%86%E6%BA%90%EF%BC%89%EF%BC%9A%E5%90%84%E9%A0%85%E6%94%B6%E5%85%A5%E5%8D%A0%E5%AD%B8%E6%A0%A1%E7%B8%BD%E6%94%B6%E5%85%A5%E6%AF%94%E7%8E%87'],
 ];
 function finRelated(){
   return `<section class="blk"><h2>相關資訊</h2><ul class="rel">${FIN_LINKS.map(([t,u])=>
